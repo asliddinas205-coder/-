@@ -7,25 +7,13 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
 :root {
-    --bg: #f0f8ff;
-    --card: #ffffff;
-    --text: #2c3e50;
-    --text-soft: #666;
-    --primary: #4facfe;
-    --primary-dark: #0088cc;
-    --accent: #ff9f43;
-    --success: #1dd1a1;
-    --danger: #ff6b6b;
-    --border: #e1e8ed;
-    --shadow: rgba(0,0,0,0.08);
+    --bg: #f0f8ff; --card: #ffffff; --text: #2c3e50; --text-soft: #666;
+    --primary: #4facfe; --accent: #ff9f43; --success: #1dd1a1; --danger: #ff6b6b;
+    --border: #e1e8ed; --shadow: rgba(0,0,0,0.08);
 }
 [data-theme="dark"] {
-    --bg: #1a1d2e;
-    --card: #252a3d;
-    --text: #e8eaf0;
-    --text-soft: #a0a8b8;
-    --border: #3a4058;
-    --shadow: rgba(0,0,0,0.3);
+    --bg: #1a1d2e; --card: #252a3d; --text: #e8eaf0; --text-soft: #a0a8b8;
+    --border: #3a4058; --shadow: rgba(0,0,0,0.3);
 }
 body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; transition: background 0.3s; }
 .container { width: 92%; max-width: 1100px; margin: 0 auto; }
@@ -36,6 +24,8 @@ body { background: var(--bg); color: var(--text); display: flex; flex-direction:
 .logo { font-size: 1.5rem; font-weight: bold; display: flex; align-items: center; gap: 8px; }
 .header-stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .stat-badge { background: rgba(255,255,255,0.25); padding: 7px 14px; border-radius: 20px; font-size: 0.95rem; backdrop-filter: blur(10px); display: flex; align-items: center; gap: 5px; }
+.profile-badge { cursor: pointer; transition: transform 0.2s; }
+.profile-badge:hover { transform: scale(1.05); }
 .theme-toggle { background: rgba(255,255,255,0.25); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; }
 
 .level-bar { background: var(--card); padding: 15px; border-radius: 15px; margin: 20px 0; box-shadow: 0 4px 15px var(--shadow); }
@@ -140,16 +130,40 @@ body { background: var(--bg); color: var(--text); display: flex; flex-direction:
 
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
 .modal-overlay.active { display: flex; animation: fadeIn 0.3s; }
-.modal { background: var(--card); border-radius: 25px; padding: 30px; max-width: 450px; width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.modal { background: var(--card); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; }
 .modal-icon { font-size: 4rem; margin-bottom: 15px; }
 .modal h2 { color: var(--text); margin-bottom: 10px; }
 .modal p { color: var(--text-soft); margin-bottom: 20px; line-height: 1.5; }
 .modal-btn { background: var(--primary); color: white; border: none; padding: 12px 30px; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; }
+.modal-btn.danger { background: var(--danger); }
+.modal-btn.secondary { background: var(--border); color: var(--text); }
 
 .hidden { display: none !important; }
 
 .footer { margin-top: auto; text-align: center; padding: 20px; background: #2c3e50; color: white; font-size: 0.9rem; }
 [data-theme="dark"] .footer { background: #0f1420; }
+
+/* PROFILE SELECTOR */
+.profile-selector { text-align: center; padding: 20px; }
+.profile-selector h2 { color: var(--text); margin-bottom: 10px; font-size: 1.8rem; }
+.profile-selector .subtitle { color: var(--text-soft); margin-bottom: 30px; }
+.profiles-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
+.profile-card { background: var(--card); border: 3px solid var(--border); border-radius: 20px; padding: 20px; cursor: pointer; transition: all 0.3s; position: relative; }
+.profile-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 10px 25px var(--shadow); }
+.profile-card-avatar { font-size: 3.5rem; margin-bottom: 10px; }
+.profile-card-name { font-size: 1.2rem; font-weight: bold; color: var(--text); margin-bottom: 5px; }
+.profile-card-stars { color: var(--accent); font-size: 0.95rem; font-weight: bold; }
+.profile-card-delete { position: absolute; top: 8px; right: 8px; background: var(--danger); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; opacity: 0; transition: opacity 0.2s; }
+.profile-card:hover .profile-card-delete { opacity: 1; }
+.new-profile-btn { background: linear-gradient(135deg, var(--primary), #00f2fe); color: white; border: none; padding: 15px 30px; border-radius: 15px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+.new-profile-btn:hover { transform: scale(1.05); }
+
+.profile-form { text-align: center; }
+.profile-form label { display: block; margin-bottom: 10px; font-weight: bold; color: var(--text); font-size: 1.1rem; }
+.profile-form input { width: 100%; max-width: 300px; padding: 12px 15px; border: 2px solid var(--border); border-radius: 12px; font-size: 1.1rem; margin-bottom: 20px; background: var(--card); color: var(--text); text-align: center; }
+.profile-form input:focus { outline: none; border-color: var(--primary); }
+.profile-form .avatar-pick { margin-bottom: 20px; }
+.profile-form .avatar-pick-label { margin-bottom: 10px; font-weight: bold; color: var(--text); }
 
 @media (max-width: 600px) {
     .logo { font-size: 1.2rem; }
@@ -163,10 +177,39 @@ body { background: var(--bg); color: var(--text); display: flex; flex-direction:
 </head>
 <body>
 
+<!-- PROFILE SELECTOR SCREEN -->
+<div id="profile-screen" class="container" style="padding: 40px 0;">
+    <div class="profile-selector">
+        <h2>👋 Kim o'ynayapti?</h2>
+        <p class="subtitle">O'z profilingizni tanlang yoki yangi yarating</p>
+        <div class="profiles-list" id="profiles-list"></div>
+        <button class="new-profile-btn" onclick="showNewProfileForm()">➕ Yangi o'yinchi qo'shish</button>
+    </div>
+</div>
+
+<!-- NEW PROFILE FORM -->
+<div id="new-profile-screen" class="container hidden" style="padding: 40px 0;">
+    <div class="profile-form">
+        <h2 style="color: var(--text); margin-bottom: 20px;">🎉 Yangi profil yaratish</h2>
+        <label>Ismingiz:</label>
+        <input type="text" id="new-profile-name" placeholder="Masalan: Ali" maxlength="20">
+        <div class="avatar-pick">
+            <div class="avatar-pick-label">Avatar tanlang:</div>
+            <div class="avatar-grid" id="new-profile-avatars"></div>
+        </div>
+        <button class="modal-btn" onclick="createProfile()">✅ Profil yaratish</button>
+        <button class="modal-btn secondary" onclick="cancelNewProfile()">↩️ Ortga</button>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" class="hidden">
+
 <header class="header">
     <div class="container header-content">
         <div class="logo"><span id="user-avatar">🧒</span> Bilimdon Bolajon</div>
         <div class="header-stats">
+            <div class="stat-badge profile-badge" onclick="showProfileScreen()" title="Profilni almashtirish">👤 <span id="current-profile-name">...</span></div>
             <div class="stat-badge">⭐ <span id="stars-count">0</span></div>
             <div class="stat-badge">🔥 <span id="streak-count">0</span></div>
             <button class="theme-toggle" onclick="toggleTheme()" title="Tungi rejim">🌙</button>
@@ -223,7 +266,7 @@ body { background: var(--bg); color: var(--text); display: flex; flex-direction:
             <div class="stat-card"><div class="stat-value" id="stat-days">0</div><div class="stat-label">Faol kunlar</div></div>
         </div>
         <div style="text-align:center; margin-top:20px;">
-            <button class="modal-btn" style="background:var(--danger);" onclick="resetProgress()">🗑️ Barcha natijalarni tozalash</button>
+            <button class="modal-btn danger" onclick="resetCurrentProfile()">🗑️ Mening natijalarimni tozalash</button>
         </div>
     </section>
 
@@ -272,6 +315,13 @@ body { background: var(--bg); color: var(--text); display: flex; flex-direction:
 
 </main>
 
+<footer class="footer">
+    <p>💙 2026 Bilimdon Bolajon — Bolalarim uchun sevgi bilan yaratildi</p>
+</footer>
+
+</div>
+
+<!-- MODAL -->
 <div class="modal-overlay" id="modal-overlay">
     <div class="modal">
         <div class="modal-icon" id="modal-icon">🎉</div>
@@ -281,11 +331,8 @@ body { background: var(--bg); color: var(--text); display: flex; flex-direction:
     </div>
 </div>
 
-<footer class="footer">
-    <p>💙 2026 Bilimdon Bolajon — Bolalarim uchun sevgi bilan yaratildi</p>
-</footer>
-
 <script>
+// ============ SAVOLLAR BAZASI ============
 const questionsDatabase = {
     "1": {
         matematika: [
@@ -609,112 +656,217 @@ const levels = [
     { name: "Donishmand", icon: "👑", min: 1000 }
 ];
 
-let state = {
-    grade: "1",
-    subject: "",
-    questionIndex: 0,
-    sessionScore: 0,
-    stars: 0,
-    total: 0,
-    correct: 0,
-    currentStreak: 0,
-    bestStreak: 0,
-    activeDays: 0,
-    lastActiveDate: null,
-    unlockedAchievements: [],
-    subjectsTried: new Set(),
-    avatar: "🧒",
-    name: "",
-    theme: "light",
-    soundOn: true,
-    timer: 30,
-    timerInterval: null
-};
+const AVATARS = ["🧒", "👧", "👦", "🧒🏻", "👧🏽", "👦🏾", "🦸", "🦸‍♀️", "🧙", "🧙‍♀️", "🦹", "🦹‍♀️", "👸", "🤴", "🧑‍🎓", "👩‍🎓"];
 
-function saveState() {
+// ============ PROFIL TIZIMI ============
+let profiles = {};
+let currentProfileName = null;
+let currentProfile = null;
+
+function loadProfiles() {
     try {
-        const data = {
-            stars: state.stars,
-            total: state.total,
-            correct: state.correct,
-            bestStreak: state.bestStreak,
-            activeDays: state.activeDays,
-            lastActiveDate: state.lastActiveDate,
-            unlockedAchievements: state.unlockedAchievements,
-            subjectsTried: Array.from(state.subjectsTried),
-            avatar: state.avatar,
-            name: state.name,
-            theme: state.theme,
-            soundOn: state.soundOn
-        };
-        localStorage.setItem("bilimdon_state", JSON.stringify(data));
-    } catch(e) {}
+        const data = JSON.parse(localStorage.getItem("bilimdon_profiles"));
+        profiles = data || {};
+    } catch(e) { profiles = {}; }
+    try {
+        currentProfileName = localStorage.getItem("bilimdon_current_profile");
+    } catch(e) { currentProfileName = null; }
 }
 
-function loadState() {
+function saveProfiles() {
     try {
-        const data = JSON.parse(localStorage.getItem("bilimdon_state"));
-        if (data) {
-            state.stars = data.stars || 0;
-            state.total = data.total || 0;
-            state.correct = data.correct || 0;
-            state.bestStreak = data.bestStreak || 0;
-            state.activeDays = data.activeDays || 0;
-            state.lastActiveDate = data.lastActiveDate;
-            state.unlockedAchievements = data.unlockedAchievements || [];
-            state.subjectsTried = new Set(data.subjectsTried || []);
-            state.avatar = data.avatar || "🧒";
-            state.name = data.name || "";
-            state.theme = data.theme || "light";
-            state.soundOn = data.soundOn !== false;
+        localStorage.setItem("bilimdon_profiles", JSON.stringify(profiles));
+        if (currentProfileName) {
+            localStorage.setItem("bilimdon_current_profile", currentProfileName);
         }
     } catch(e) {}
 }
 
+function createNewProfileData() {
+    return {
+        stars: 0, total: 0, correct: 0, bestStreak: 0, currentStreak: 0,
+        activeDays: 0, lastActiveDate: null,
+        unlockedAchievements: [], subjectsTried: [],
+        avatar: "🧒", name: "", theme: "light", soundOn: true,
+        grade: "1", sessionScore: 0, questionIndex: 0
+    };
+}
+
+function renderProfilesList() {
+    const list = document.getElementById("profiles-list");
+    list.innerHTML = "";
+    const names = Object.keys(profiles);
+    if (names.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-soft); grid-column:1/-1;">Hali hech kim ro\'yxatdan o\'tmagan. Birinchi bo\'ling! 🎉</p>';
+        return;
+    }
+    names.forEach(name => {
+        const p = profiles[name];
+        const card = document.createElement("div");
+        card.className = "profile-card";
+        card.onclick = (e) => {
+            if (!e.target.classList.contains("profile-card-delete")) {
+                selectProfile(name);
+            }
+        };
+        card.innerHTML = `
+            <button class="profile-card-delete" onclick="deleteProfile('${name.replace(/'/g, "\\'")}')" title="O'chirish">✖</button>
+            <div class="profile-card-avatar">${p.avatar}</div>
+            <div class="profile-card-name">${p.name || name}</div>
+            <div class="profile-card-stars">⭐ ${p.stars} yulduz</div>
+        `;
+        list.appendChild(card);
+    });
+}
+
+function showProfileScreen() {
+    document.getElementById("main-app").classList.add("hidden");
+    document.getElementById("profile-screen").classList.remove("hidden");
+    document.getElementById("new-profile-screen").classList.add("hidden");
+    renderProfilesList();
+}
+
+function showNewProfileForm() {
+    document.getElementById("profile-screen").classList.add("hidden");
+    document.getElementById("new-profile-screen").classList.remove("hidden");
+    document.getElementById("new-profile-name").value = "";
+    renderNewAvatars();
+}
+
+function cancelNewProfile() {
+    document.getElementById("new-profile-screen").classList.add("hidden");
+    document.getElementById("profile-screen").classList.remove("hidden");
+}
+
+function renderNewAvatars() {
+    const grid = document.getElementById("new-profile-avatars");
+    grid.innerHTML = "";
+    AVATARS.forEach(a => {
+        const btn = document.createElement("div");
+        btn.className = "avatar-option";
+        btn.dataset.avatar = a;
+        btn.textContent = a;
+        btn.onclick = () => {
+            grid.querySelectorAll(".avatar-option").forEach(el => el.classList.remove("selected"));
+            btn.classList.add("selected");
+        };
+        grid.appendChild(btn);
+    });
+}
+
+function createProfile() {
+    const name = document.getElementById("new-profile-name").value.trim();
+    if (!name) {
+        alert("Iltimos, ismingizni yozing!");
+        return;
+    }
+    if (profiles[name]) {
+        alert("Bu ism bilan profil allaqachon bor! Boshqa ism tanlang.");
+        return;
+    }
+    const selectedAvatar = document.querySelector("#new-profile-avatars .avatar-option.selected");
+    const avatar = selectedAvatar ? selectedAvatar.dataset.avatar : "🧒";
+    
+    const profile = createNewProfileData();
+    profile.name = name;
+    profile.avatar = avatar;
+    profiles[name] = profile;
+    currentProfileName = name;
+    currentProfile = profile;
+    saveProfiles();
+    enterMainApp();
+}
+
+function selectProfile(name) {
+    currentProfileName = name;
+    currentProfile = profiles[name];
+    saveProfiles();
+    enterMainApp();
+}
+
+function deleteProfile(name) {
+    if (!confirm(`"${name}" profilini o'chirmoqchimisiz? Barcha natijalar yo'qoladi!`)) return;
+    delete profiles[name];
+    if (currentProfileName === name) {
+        currentProfileName = null;
+        currentProfile = null;
+    }
+    saveProfiles();
+    renderProfilesList();
+}
+
+function enterMainApp() {
+    document.getElementById("profile-screen").classList.add("hidden");
+    document.getElementById("new-profile-screen").classList.add("hidden");
+    document.getElementById("main-app").classList.remove("hidden");
+    
+    // Theme
+    document.documentElement.setAttribute("data-theme", currentProfile.theme || "light");
+    document.querySelector(".theme-toggle").textContent = currentProfile.theme === "light" ? "🌙" : "☀️";
+    
+    // Avatars
+    const avatarGrid = document.getElementById("avatar-grid");
+    avatarGrid.innerHTML = "";
+    AVATARS.forEach(a => {
+        const btn = document.createElement("div");
+        btn.className = "avatar-option";
+        btn.dataset.avatar = a;
+        btn.textContent = a;
+        btn.onclick = () => {
+            currentProfile.avatar = a;
+            saveProfiles();
+            updateUI();
+        };
+        avatarGrid.appendChild(btn);
+    });
+    
+    // Grade buttons
+    document.querySelectorAll(".grade-btn").forEach(b => {
+        b.classList.toggle("active", b.textContent.trim() === currentProfile.grade + "-sinf");
+    });
+    document.getElementById("selected-grade-label").textContent = currentProfile.grade + "-sinf";
+    
+    renderSubjects();
+    renderAchievements();
+    updateUI();
+}
+
+// ============ OVOZ ============
 function playSound(type) {
-    if (!state.soundOn) return;
+    if (!currentProfile.soundOn) return;
     try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+        osc.connect(gain); gain.connect(ctx.destination);
         if (type === "correct") {
             osc.frequency.value = 800;
             gain.gain.setValueAtTime(0.3, ctx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.3);
+            osc.start(); osc.stop(ctx.currentTime + 0.3);
             setTimeout(() => {
                 const osc2 = ctx.createOscillator();
                 const gain2 = ctx.createGain();
-                osc2.connect(gain2);
-                gain2.connect(ctx.destination);
+                osc2.connect(gain2); gain2.connect(ctx.destination);
                 osc2.frequency.value = 1200;
                 gain2.gain.setValueAtTime(0.3, ctx.currentTime);
                 gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
-                osc2.start();
-                osc2.stop(ctx.currentTime + 0.3);
+                osc2.start(); osc2.stop(ctx.currentTime + 0.3);
             }, 150);
         } else if (type === "wrong") {
-            osc.frequency.value = 200;
-            osc.type = "sawtooth";
+            osc.frequency.value = 200; osc.type = "sawtooth";
             gain.gain.setValueAtTime(0.2, ctx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.4);
+            osc.start(); osc.stop(ctx.currentTime + 0.4);
         } else if (type === "achievement") {
             [523, 659, 784, 1047].forEach((freq, i) => {
                 setTimeout(() => {
-                    const o = ctx.createOscillator();
-                    const g = ctx.createGain();
-                    o.connect(g);
-                    g.connect(ctx.destination);
+                    const o = ctx.createOscillator(); const g = ctx.createGain();
+                    o.connect(g); g.connect(ctx.destination);
                     o.frequency.value = freq;
                     g.gain.setValueAtTime(0.2, ctx.currentTime);
                     g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
-                    o.start();
-                    o.stop(ctx.currentTime + 0.2);
+                    o.start(); o.stop(ctx.currentTime + 0.2);
                 }, i * 100);
             });
         }
@@ -736,16 +888,18 @@ function showConfetti() {
     }
 }
 
+// ============ UI ============
 function updateUI() {
-    document.getElementById("stars-count").textContent = state.stars;
-    document.getElementById("streak-count").textContent = state.currentStreak;
-    document.getElementById("user-avatar").textContent = state.avatar;
-    document.getElementById("avatar-display").textContent = state.avatar;
+    if (!currentProfile) return;
+    document.getElementById("stars-count").textContent = currentProfile.stars;
+    document.getElementById("streak-count").textContent = currentProfile.currentStreak || 0;
+    document.getElementById("user-avatar").textContent = currentProfile.avatar;
+    document.getElementById("avatar-display").textContent = currentProfile.avatar;
+    document.getElementById("current-profile-name").textContent = currentProfile.name || currentProfileName;
     
-    let currentLevel = levels[0];
-    let nextLevel = levels[1];
+    let currentLevel = levels[0], nextLevel = levels[1];
     for (let i = levels.length - 1; i >= 0; i--) {
-        if (state.stars >= levels[i].min) {
+        if (currentProfile.stars >= levels[i].min) {
             currentLevel = levels[i];
             nextLevel = levels[i + 1] || null;
             break;
@@ -753,30 +907,30 @@ function updateUI() {
     }
     document.getElementById("level-title").textContent = currentLevel.icon + " Daraja: " + currentLevel.name;
     if (nextLevel) {
-        const progress = state.stars - currentLevel.min;
+        const progress = currentProfile.stars - currentLevel.min;
         const needed = nextLevel.min - currentLevel.min;
         const percent = Math.min(100, (progress / needed) * 100);
         document.getElementById("level-fill").style.width = percent + "%";
-        document.getElementById("level-progress-text").textContent = state.stars + " / " + nextLevel.min;
+        document.getElementById("level-progress-text").textContent = currentProfile.stars + " / " + nextLevel.min;
     } else {
         document.getElementById("level-fill").style.width = "100%";
-        document.getElementById("level-progress-text").textContent = state.stars + " ⭐ (Maksimal daraja!)";
+        document.getElementById("level-progress-text").textContent = currentProfile.stars + " ⭐ (Maksimal daraja!)";
     }
     
-    document.getElementById("stat-total").textContent = state.total;
-    document.getElementById("stat-correct").textContent = state.correct;
-    document.getElementById("stat-accuracy").textContent = state.total > 0 ? Math.round((state.correct / state.total) * 100) + "%" : "0%";
-    document.getElementById("stat-best-streak").textContent = state.bestStreak;
-    document.getElementById("stat-stars").textContent = state.stars;
-    document.getElementById("stat-days").textContent = state.activeDays;
+    document.getElementById("stat-total").textContent = currentProfile.total;
+    document.getElementById("stat-correct").textContent = currentProfile.correct;
+    document.getElementById("stat-accuracy").textContent = currentProfile.total > 0 ? Math.round((currentProfile.correct / currentProfile.total) * 100) + "%" : "0%";
+    document.getElementById("stat-best-streak").textContent = currentProfile.bestStreak;
+    document.getElementById("stat-stars").textContent = currentProfile.stars;
+    document.getElementById("stat-days").textContent = currentProfile.activeDays;
     
-    document.querySelectorAll(".avatar-option").forEach(el => {
-        el.classList.toggle("selected", el.dataset.avatar === state.avatar);
+    document.querySelectorAll("#avatar-grid .avatar-option").forEach(el => {
+        el.classList.toggle("selected", el.dataset.avatar === currentProfile.avatar);
     });
     
-    if (state.name) document.getElementById("user-name").value = state.name;
+    if (currentProfile.name) document.getElementById("user-name").value = currentProfile.name;
     
-    saveState();
+    saveProfiles();
 }
 
 const subjectInfo = {
@@ -793,19 +947,17 @@ function renderSubjects() {
     grid.innerHTML = "";
     Object.keys(subjectInfo).forEach(key => {
         const info = subjectInfo[key];
-        const questions = questionsDatabase[state.grade][key] || [];
+        const questions = questionsDatabase[currentProfile.grade][key] || [];
         const total = questions.length;
         const card = document.createElement("div");
         card.className = "subject-card " + info.cls;
         card.onclick = () => openSubject(key);
         card.innerHTML = `
-            <span class="grade-badge">${state.grade}-sinf</span>
+            <span class="grade-badge">${currentProfile.grade}-sinf</span>
             <div class="icon">${info.icon}</div>
             <h3>${info.name}</h3>
             <p>${info.desc}</p>
-            <div class="subject-progress">
-                <div class="subject-progress-fill" style="width: 0%"></div>
-            </div>
+            <div class="subject-progress"><div class="subject-progress-fill" style="width: 0%"></div></div>
             <button type="button" class="start-btn">Boshlash (${total} savol)</button>
         `;
         grid.appendChild(card);
@@ -816,30 +968,24 @@ function renderAchievements() {
     const grid = document.getElementById("achievements-grid");
     grid.innerHTML = "";
     achievements.forEach(a => {
-        const unlocked = state.unlockedAchievements.includes(a.id);
+        const unlocked = currentProfile.unlockedAchievements.includes(a.id);
         const div = document.createElement("div");
         div.className = "achievement " + (unlocked ? "unlocked" : "locked");
-        div.innerHTML = `
-            <div class="achievement-icon">${a.icon}</div>
-            <h4>${a.title}</h4>
-            <p>${a.desc}</p>
-        `;
+        div.innerHTML = `<div class="achievement-icon">${a.icon}</div><h4>${a.title}</h4><p>${a.desc}</p>`;
         grid.appendChild(div);
     });
 }
 
 function checkAchievements() {
     const stats = {
-        total: state.total,
-        correct: state.correct,
-        bestStreak: state.bestStreak,
-        stars: state.stars,
-        subjectsTried: state.subjectsTried.size,
-        activeDays: state.activeDays
+        total: currentProfile.total, correct: currentProfile.correct,
+        bestStreak: currentProfile.bestStreak, stars: currentProfile.stars,
+        subjectsTried: currentProfile.subjectsTried.length,
+        activeDays: currentProfile.activeDays
     };
     achievements.forEach(a => {
-        if (!state.unlockedAchievements.includes(a.id) && a.condition(stats)) {
-            state.unlockedAchievements.push(a.id);
+        if (!currentProfile.unlockedAchievements.includes(a.id) && a.condition(stats)) {
+            currentProfile.unlockedAchievements.push(a.id);
             showModal(a.icon, "Yangi yutuq!", `Siz "${a.title}" yutug'iga erishdingiz! ${a.desc}`);
             playSound("achievement");
             showConfetti();
@@ -850,37 +996,41 @@ function checkAchievements() {
 
 function checkDailyActivity() {
     const today = new Date().toDateString();
-    if (state.lastActiveDate !== today) {
+    if (currentProfile.lastActiveDate !== today) {
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
-        if (state.lastActiveDate === yesterday.toDateString()) {
-            state.activeDays++;
-        } else if (state.lastActiveDate !== null) {
-            state.activeDays = 1;
+        if (currentProfile.lastActiveDate === yesterday.toDateString()) {
+            currentProfile.activeDays++;
+        } else if (currentProfile.lastActiveDate !== null) {
+            currentProfile.activeDays = 1;
         } else {
-            state.activeDays = 1;
+            currentProfile.activeDays = 1;
         }
-        state.lastActiveDate = today;
-        saveState();
+        currentProfile.lastActiveDate = today;
+        saveProfiles();
     }
 }
 
 function selectGrade(grade, btn) {
-    state.grade = grade;
+    currentProfile.grade = grade;
     document.querySelectorAll(".grade-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById("selected-grade-label").textContent = grade + "-sinf";
     renderSubjects();
+    saveProfiles();
 }
 
 function openSubject(subject) {
-    state.subject = subject;
-    state.questionIndex = 0;
-    state.sessionScore = 0;
-    state.subjectsTried.add(state.grade + "_" + subject);
+    currentProfile.subject = subject;
+    currentProfile.questionIndex = 0;
+    currentProfile.sessionScore = 0;
+    const key = currentProfile.grade + "_" + subject;
+    if (!currentProfile.subjectsTried.includes(key)) {
+        currentProfile.subjectsTried.push(key);
+    }
     
     const info = subjectInfo[subject];
-    document.getElementById("game-title").textContent = state.grade + "-sinf — " + info.name;
+    document.getElementById("game-title").textContent = currentProfile.grade + "-sinf — " + info.name;
     document.getElementById("game-area").classList.remove("hidden");
     
     checkDailyActivity();
@@ -890,13 +1040,13 @@ function openSubject(subject) {
 }
 
 function loadQuestion() {
-    const questions = questionsDatabase[state.grade][state.subject];
-    if (!questions || state.questionIndex >= questions.length) {
+    const questions = questionsDatabase[currentProfile.grade][currentProfile.subject];
+    if (!questions || currentProfile.questionIndex >= questions.length) {
         showEndScreen();
         return;
     }
     
-    const q = questions[state.questionIndex];
+    const q = questions[currentProfile.questionIndex];
     const feedbackBox = document.getElementById("feedback-box");
     const storyText = document.getElementById("story-text");
     const optionsContainer = document.getElementById("options-container");
@@ -913,13 +1063,13 @@ function loadQuestion() {
         storyText.classList.add("hidden");
     }
     
-    document.getElementById("question-text").textContent = (state.questionIndex + 1) + ". " + q.question;
+    document.getElementById("question-text").textContent = (currentProfile.questionIndex + 1) + ". " + q.question;
     
     const total = questions.length;
-    const percent = (state.questionIndex / total) * 100;
+    const percent = (currentProfile.questionIndex / total) * 100;
     document.getElementById("progress-fill").style.width = percent + "%";
-    document.getElementById("progress-label").textContent = `Savol ${state.questionIndex + 1} / ${total}`;
-    document.getElementById("progress-score").textContent = "⭐ " + state.sessionScore;
+    document.getElementById("progress-label").textContent = `Savol ${currentProfile.questionIndex + 1} / ${total}`;
+    document.getElementById("progress-score").textContent = "⭐ " + currentProfile.sessionScore;
     
     q.options.forEach(option => {
         const btn = document.createElement("button");
@@ -934,19 +1084,19 @@ function loadQuestion() {
 }
 
 function startTimer() {
-    clearInterval(state.timerInterval);
-    state.timer = 30;
+    clearInterval(currentProfile.timerInterval);
+    currentProfile.timer = 30;
     const timerEl = document.getElementById("timer");
     const timerBadge = document.getElementById("timer-badge");
-    timerEl.textContent = state.timer;
+    timerEl.textContent = currentProfile.timer;
     timerBadge.classList.remove("warning");
     
-    state.timerInterval = setInterval(() => {
-        state.timer--;
-        timerEl.textContent = state.timer;
-        if (state.timer <= 5) timerBadge.classList.add("warning");
-        if (state.timer <= 0) {
-            clearInterval(state.timerInterval);
+    currentProfile.timerInterval = setInterval(() => {
+        currentProfile.timer--;
+        timerEl.textContent = currentProfile.timer;
+        if (currentProfile.timer <= 5) timerBadge.classList.add("warning");
+        if (currentProfile.timer <= 0) {
+            clearInterval(currentProfile.timerInterval);
             const buttons = document.querySelectorAll(".option-btn");
             if (buttons.length > 0 && !buttons[0].disabled) {
                 buttons[0].click();
@@ -956,7 +1106,7 @@ function startTimer() {
 }
 
 function checkAnswer(btn, selected, q) {
-    clearInterval(state.timerInterval);
+    clearInterval(currentProfile.timerInterval);
     const allButtons = document.querySelectorAll(".option-btn");
     allButtons.forEach(b => b.disabled = true);
     
@@ -964,17 +1114,17 @@ function checkAnswer(btn, selected, q) {
     const feedbackText = document.getElementById("feedback-text");
     const explanationBox = document.getElementById("explanation-box");
     
-    state.total++;
+    currentProfile.total++;
     
     if (selected === q.answer) {
         btn.classList.add("correct");
         feedbackText.textContent = "🌟 Barakalla! To'g'ri javob (+1 yulduzcha)";
         feedbackText.style.color = "#10ac84";
-        state.stars++;
-        state.correct++;
-        state.currentStreak++;
-        state.sessionScore++;
-        if (state.currentStreak > state.bestStreak) state.bestStreak = state.currentStreak;
+        currentProfile.stars++;
+        currentProfile.correct++;
+        currentProfile.currentStreak = (currentProfile.currentStreak || 0) + 1;
+        currentProfile.sessionScore++;
+        if (currentProfile.currentStreak > currentProfile.bestStreak) currentProfile.bestStreak = currentProfile.currentStreak;
         playSound("correct");
         showConfetti();
         if (q.explanation) {
@@ -985,7 +1135,7 @@ function checkAnswer(btn, selected, q) {
         btn.classList.add("wrong");
         feedbackText.textContent = "❌ Afsus, noto'g'ri. To'g'ri javob: " + q.answer;
         feedbackText.style.color = "#ee5253";
-        state.currentStreak = 0;
+        currentProfile.currentStreak = 0;
         playSound("wrong");
         allButtons.forEach(b => {
             if (b.textContent === q.answer) b.classList.add("correct");
@@ -997,37 +1147,36 @@ function checkAnswer(btn, selected, q) {
     }
     
     feedbackBox.classList.remove("hidden");
-    document.getElementById("progress-score").textContent = "⭐ " + state.sessionScore;
+    document.getElementById("progress-score").textContent = "⭐ " + currentProfile.sessionScore;
     updateUI();
     checkAchievements();
 }
 
 function nextQuestion() {
-    state.questionIndex++;
+    currentProfile.questionIndex++;
     loadQuestion();
 }
 
 function showEndScreen() {
-    const questions = questionsDatabase[state.grade][state.subject];
+    const questions = questionsDatabase[currentProfile.grade][currentProfile.subject];
     const total = questions.length;
     const storyText = document.getElementById("story-text");
     storyText.classList.add("hidden");
-    document.getElementById("question-text").textContent = "🎉 Barakalla! Siz " + state.grade + "-sinf bo'yicha ushbu bo'limdagi barcha " + total + " ta savolni bajardingiz!";
+    document.getElementById("question-text").textContent = "🎉 Barakalla! Siz " + currentProfile.grade + "-sinf bo'yicha ushbu bo'limdagi barcha " + total + " ta savolni bajardingiz!";
     document.getElementById("options-container").innerHTML = "";
     document.getElementById("feedback-box").classList.add("hidden");
     document.getElementById("progress-fill").style.width = "100%";
     document.getElementById("progress-label").textContent = "Tugadi!";
     
-    if (state.sessionScore === total) {
-        showConfetti();
-        showConfetti();
+    if (currentProfile.sessionScore === total) {
+        showConfetti(); showConfetti();
     }
 }
 
 function closeGame() {
-    clearInterval(state.timerInterval);
+    clearInterval(currentProfile.timerInterval);
     document.getElementById("game-area").classList.add("hidden");
-    state.subject = "";
+    currentProfile.subject = "";
 }
 
 function showSection(name, btn) {
@@ -1040,10 +1189,10 @@ function showSection(name, btn) {
 }
 
 function toggleTheme() {
-    state.theme = state.theme === "light" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", state.theme);
-    document.querySelector(".theme-toggle").textContent = state.theme === "light" ? "🌙" : "☀️";
-    saveState();
+    currentProfile.theme = currentProfile.theme === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", currentProfile.theme);
+    document.querySelector(".theme-toggle").textContent = currentProfile.theme === "light" ? "🌙" : "☀️";
+    saveProfiles();
 }
 
 function showModal(icon, title, text) {
@@ -1058,41 +1207,41 @@ function closeModal() {
 }
 
 function saveName() {
-    state.name = document.getElementById("user-name").value.trim();
-    saveState();
-    showModal("✅", "Saqlandi!", "Ismingiz saqlandi: " + state.name);
+    currentProfile.name = document.getElementById("user-name").value.trim();
+    saveProfiles();
+    updateUI();
+    showModal("✅", "Saqlandi!", "Ismingiz saqlandi: " + currentProfile.name);
 }
 
-function resetProgress() {
-    if (confirm("Haqiqatan ham barcha natijalarni tozalamoqchimisiz?")) {
-        localStorage.removeItem("bilimdon_state");
-        location.reload();
-    }
-}
-
-function init() {
-    loadState();
-    
-    document.documentElement.setAttribute("data-theme", state.theme);
-    document.querySelector(".theme-toggle").textContent = state.theme === "light" ? "🌙" : "☀️";
-    
-    const avatars = ["🧒", "👧", "👦", "🧒🏻", "👧🏽", "👦🏾", "🦸", "🦸‍♀️", "🧙", "🧙‍♀️", "🦹", "🦹‍♀️", "👸", "🤴", "🧑‍🎓", "👩‍🎓"];
-    const avatarGrid = document.getElementById("avatar-grid");
-    avatars.forEach(a => {
-        const btn = document.createElement("div");
-        btn.className = "avatar-option";
-        btn.dataset.avatar = a;
-        btn.textContent = a;
-        btn.onclick = () => {
-            state.avatar = a;
-            updateUI();
-        };
-        avatarGrid.appendChild(btn);
-    });
-    
+function resetCurrentProfile() {
+    if (!confirm(`"${currentProfile.name}" profilining barcha natijalarini tozalamoqchimisiz?`)) return;
+    const name = currentProfile.name;
+    const avatar = currentProfile.avatar;
+    const theme = currentProfile.theme;
+    profiles[name] = createNewProfileData();
+    profiles[name].name = name;
+    profiles[name].avatar = avatar;
+    profiles[name].theme = theme;
+    currentProfile = profiles[name];
+    saveProfiles();
+    updateUI();
     renderSubjects();
     renderAchievements();
-    updateUI();
+    showModal("🗑️", "Tozalandi!", "Barcha natijalaringiz o'chirildi. Yangidan boshlang!");
+}
+
+// ============ INIT ============
+function init() {
+    loadProfiles();
+    
+    if (currentProfileName && profiles[currentProfileName]) {
+        currentProfile = profiles[currentProfileName];
+        enterMainApp();
+    } else {
+        document.getElementById("profile-screen").classList.remove("hidden");
+        document.getElementById("main-app").classList.add("hidden");
+        renderProfilesList();
+    }
 }
 
 init();
