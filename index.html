@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilimdon Bolajon — Bolalarim uchun ta'lim platformasi</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+:root {
+    --bg: #f0f8ff;
+    --card: #ffffff;
+    --text: #2c3e50;
+    --text-soft: #666;
+    --primary: #4facfe;
+    --primary-dark: #0088cc;
+    --accent: #ff9f43;
+    --success: #1dd1a1;
+    --danger: #ff6b6b;
+    --border: #e1e8ed;
+    --shadow: rgba(0,0,0,0.08);
+}
+[data-theme="dark"] {
+    --bg: #1a1d2e;
+    --card: #252a3d;
+    --text: #e8eaf0;
+    --text-soft: #a0a8b8;
+    --border: #3a4058;
+    --shadow: rgba(0,0,0,0.3);
+}
+body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; transition: background 0.3s; }
+.container { width: 92%; max-width: 1100px; margin: 0 auto; }
+
+.header { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 15px 0; box-shadow: 0 4px 20px rgba(79,172,254,0.3); position: sticky; top: 0; z-index: 100; }
+[data-theme="dark"] .header { background: linear-gradient(135deg, #2c3e50 0%, #4a5a7a 100%); }
+.header-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.logo { font-size: 1.5rem; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+.header-stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.stat-badge { background: rgba(255,255,255,0.25); padding: 7px 14px; border-radius: 20px; font-size: 0.95rem; backdrop-filter: blur(10px); display: flex; align-items: center; gap: 5px; }
+.theme-toggle { background: rgba(255,255,255,0.25); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; }
+
+.level-bar { background: var(--card); padding: 15px; border-radius: 15px; margin: 20px 0; box-shadow: 0 4px 15px var(--shadow); }
+.level-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.level-title { font-weight: bold; color: var(--primary); font-size: 1.1rem; }
+.level-progress { background: var(--border); height: 12px; border-radius: 10px; overflow: hidden; }
+.level-fill { background: linear-gradient(90deg, #4facfe, #00f2fe, #1dd1a1); height: 100%; transition: width 0.5s; border-radius: 10px; }
+
+.nav-tabs { display: flex; gap: 10px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+.nav-tab { background: var(--card); border: 2px solid var(--border); padding: 10px 20px; border-radius: 12px; cursor: pointer; font-weight: bold; color: var(--text); transition: all 0.2s; font-size: 0.95rem; }
+.nav-tab:hover { transform: translateY(-2px); }
+.nav-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+.section { display: none; animation: fadeIn 0.4s; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.grade-selector { text-align: center; margin: 25px 0; }
+.grade-selector h2 { margin-bottom: 15px; color: var(--text); }
+.grade-buttons { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.grade-btn { padding: 12px 26px; font-size: 1.05rem; font-weight: bold; border: 3px solid var(--primary); background: var(--card); color: var(--primary); border-radius: 15px; cursor: pointer; transition: all 0.2s; }
+.grade-btn:hover, .grade-btn.active { background: var(--primary); color: white; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(79,172,254,0.4); }
+
+.subjects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.subject-card { background: var(--card); border-radius: 20px; padding: 22px; text-align: center; box-shadow: 0 8px 25px var(--shadow); cursor: pointer; transition: all 0.3s; border-bottom: 6px solid #ddd; position: relative; overflow: hidden; }
+.subject-card:hover { transform: translateY(-8px); box-shadow: 0 15px 35px var(--shadow); }
+.grade-badge { position: absolute; top: 12px; right: 12px; background: #e1f5fe; color: #0288d1; padding: 4px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: bold; }
+[data-theme="dark"] .grade-badge { background: #1e3a5f; color: #4facfe; }
+.math-card { border-bottom-color: #ff6b6b; }
+.lang-card { border-bottom-color: #1dd1a1; }
+.read-card { border-bottom-color: #feca57; }
+.nature-card { border-bottom-color: #a29bfe; }
+.logic-card { border-bottom-color: #fd79a8; }
+.english-card { border-bottom-color: #00b894; }
+.subject-card .icon { font-size: 3.2rem; margin-bottom: 10px; }
+.subject-card h3 { font-size: 1.3rem; margin-bottom: 8px; color: var(--text); }
+.subject-card p { color: var(--text-soft); font-size: 0.9rem; margin-bottom: 15px; min-height: 40px; }
+.subject-progress { background: var(--border); height: 6px; border-radius: 5px; overflow: hidden; margin-bottom: 12px; }
+.subject-progress-fill { background: linear-gradient(90deg, #1dd1a1, #4facfe); height: 100%; transition: width 0.5s; }
+.start-btn { background: var(--accent); color: white; border: none; padding: 9px 22px; border-radius: 12px; font-size: 0.95rem; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+.start-btn:hover { background: #ff8c2e; transform: scale(1.05); }
+
+.game-area { background: var(--card); border-radius: 25px; padding: 25px; box-shadow: 0 10px 35px var(--shadow); margin-bottom: 30px; border: 2px solid var(--primary); }
+.game-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+.game-header h2 { color: var(--text); font-size: 1.3rem; }
+.game-controls { display: flex; gap: 8px; align-items: center; }
+.timer-badge { background: #fff3cd; color: #856404; padding: 6px 14px; border-radius: 15px; font-weight: bold; font-size: 0.95rem; }
+[data-theme="dark"] .timer-badge { background: #3d3520; color: #feca57; }
+.timer-badge.warning { background: #ffe0e0; color: #c0392b; animation: pulse 0.5s infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.close-btn { background: var(--danger); color: white; border: none; padding: 8px 16px; border-radius: 10px; cursor: pointer; font-weight: bold; }
+
+.progress-container { margin-bottom: 20px; }
+.progress-text { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-soft); }
+.progress-bar { background: var(--border); height: 10px; border-radius: 10px; overflow: hidden; }
+.progress-fill { background: linear-gradient(90deg, #4facfe, #1dd1a1); height: 100%; transition: width 0.4s; }
+
+.story-text { background: #fff9e6; padding: 15px; border-left: 5px solid #feca57; border-radius: 8px; margin-bottom: 18px; font-size: 1.05rem; line-height: 1.6; color: #5a4a00; }
+[data-theme="dark"] .story-text { background: #3d3520; color: #feca57; border-left-color: #feca57; }
+
+.question-box h3 { font-size: 1.3rem; margin-bottom: 18px; color: var(--text); line-height: 1.4; }
+.options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.option-btn { background: var(--card); border: 2px solid var(--border); padding: 14px; border-radius: 15px; font-size: 1.05rem; font-weight: bold; cursor: pointer; transition: all 0.2s; color: var(--text); text-align: left; }
+.option-btn:hover:not(:disabled) { background: var(--border); transform: translateX(5px); }
+.option-btn.correct { background: var(--success); color: white; border-color: #10ac84; animation: correctAnim 0.5s; }
+.option-btn.wrong { background: var(--danger); color: white; border-color: #ee5253; animation: shake 0.4s; }
+@keyframes correctAnim { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+.feedback-box { margin-top: 20px; text-align: center; padding: 15px; border-radius: 15px; background: var(--border); }
+#feedback-text { font-size: 1.15rem; font-weight: bold; margin-bottom: 12px; }
+.explanation-text { font-size: 0.95rem; color: var(--text-soft); margin-top: 10px; padding: 10px; background: var(--card); border-radius: 10px; text-align: left; }
+.next-btn { background: var(--primary); color: white; border: none; padding: 11px 25px; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+
+.achievements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+.achievement { background: var(--card); border-radius: 15px; padding: 18px; text-align: center; box-shadow: 0 4px 15px var(--shadow); transition: all 0.3s; border: 2px solid var(--border); }
+.achievement.unlocked { border-color: #feca57; background: linear-gradient(135deg, #fff9e6, #ffffff); }
+[data-theme="dark"] .achievement.unlocked { background: linear-gradient(135deg, #3d3520, #252a3d); }
+.achievement.locked { opacity: 0.5; filter: grayscale(1); }
+.achievement-icon { font-size: 2.5rem; margin-bottom: 8px; }
+.achievement h4 { font-size: 1rem; margin-bottom: 5px; color: var(--text); }
+.achievement p { font-size: 0.85rem; color: var(--text-soft); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin: 20px 0; }
+.stat-card { background: var(--card); padding: 20px; border-radius: 15px; text-align: center; box-shadow: 0 4px 15px var(--shadow); }
+.stat-value { font-size: 2.2rem; font-weight: bold; color: var(--primary); margin-bottom: 5px; }
+.stat-label { color: var(--text-soft); font-size: 0.9rem; }
+
+.avatar-section { text-align: center; margin: 20px 0; }
+.avatar-display { font-size: 5rem; margin-bottom: 15px; }
+.avatar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; max-width: 600px; margin: 0 auto; }
+.avatar-option { background: var(--card); border: 3px solid var(--border); padding: 15px; border-radius: 15px; font-size: 2.5rem; cursor: pointer; transition: all 0.2s; }
+.avatar-option:hover { transform: scale(1.1); }
+.avatar-option.selected { border-color: var(--primary); background: #e1f5fe; }
+[data-theme="dark"] .avatar-option.selected { background: #1e3a5f; }
+
+.confetti { position: fixed; width: 10px; height: 10px; pointer-events: none; z-index: 9999; animation: confettiFall 3s linear; }
+@keyframes confettiFall {
+    0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+.modal-overlay.active { display: flex; animation: fadeIn 0.3s; }
+.modal { background: var(--card); border-radius: 25px; padding: 30px; max-width: 450px; width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.modal-icon { font-size: 4rem; margin-bottom: 15px; }
+.modal h2 { color: var(--text); margin-bottom: 10px; }
+.modal p { color: var(--text-soft); margin-bottom: 20px; line-height: 1.5; }
+.modal-btn { background: var(--primary); color: white; border: none; padding: 12px 30px; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; }
+
+.hidden { display: none !important; }
+
+.footer { margin-top: auto; text-align: center; padding: 20px; background: #2c3e50; color: white; font-size: 0.9rem; }
+[data-theme="dark"] .footer { background: #0f1420; }
+
+@media (max-width: 600px) {
+    .logo { font-size: 1.2rem; }
+    .stat-badge { font-size: 0.85rem; padding: 5px 10px; }
+    .subject-card .icon { font-size: 2.5rem; }
+    .subject-card h3 { font-size: 1.1rem; }
+    .question-box h3 { font-size: 1.1rem; }
+    .option-btn { font-size: 0.95rem; padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo"><span id="user-avatar">🧒</span> Bilimdon Bolajon</div>
+        <div class="header-stats">
+            <div class="stat-badge">⭐ <span id="stars-count">0</span></div>
+            <div class="stat-badge">🔥 <span id="streak-count">0</span></div>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Tungi rejim">🌙</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="level-bar">
+        <div class="level-info">
+            <span class="level-title" id="level-title">🌱 Daraja: Boshlovchi</span>
+            <span id="level-progress-text">0 / 50</span>
+        </div>
+        <div class="level-progress">
+            <div class="level-fill" id="level-fill" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showSection('home', this)">🏠 Bosh sahifa</button>
+        <button class="nav-tab" onclick="showSection('achievements', this)">🏆 Yutuqlar</button>
+        <button class="nav-tab" onclick="showSection('stats', this)">📊 Statistika</button>
+        <button class="nav-tab" onclick="showSection('profile', this)">👤 Profil</button>
+    </div>
+
+    <section id="home-section" class="section active">
+        <div class="grade-selector">
+            <h2>Sinfingizni tanlang: <span id="selected-grade-label" style="color: var(--primary);">1-sinf</span></h2>
+            <div class="grade-buttons">
+                <button type="button" class="grade-btn active" onclick="selectGrade('1', this)">1-sinf</button>
+                <button type="button" class="grade-btn" onclick="selectGrade('2', this)">2-sinf</button>
+                <button type="button" class="grade-btn" onclick="selectGrade('3', this)">3-sinf</button>
+                <button type="button" class="grade-btn" onclick="selectGrade('4', this)">4-sinf</button>
+            </div>
+        </div>
+        <div class="subjects-grid" id="subjects-grid"></div>
+    </section>
+
+    <section id="achievements-section" class="section">
+        <h2 style="text-align:center; margin-bottom:10px;">🏆 Mening yutuqlarim</h2>
+        <p style="text-align:center; color:var(--text-soft); margin-bottom:20px;">Savollarga javob berib, yangi yutuqlarni oching!</p>
+        <div class="achievements-grid" id="achievements-grid"></div>
+    </section>
+
+    <section id="stats-section" class="section">
+        <h2 style="text-align:center; margin-bottom:20px;">📊 Mening statistikaм</h2>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-value" id="stat-total">0</div><div class="stat-label">Jami javoblar</div></div>
+            <div class="stat-card"><div class="stat-value" id="stat-correct">0</div><div class="stat-label">To'g'ri javoblar</div></div>
+            <div class="stat-card"><div class="stat-value" id="stat-accuracy">0%</div><div class="stat-label">Aniqlik</div></div>
+            <div class="stat-card"><div class="stat-value" id="stat-best-streak">0</div><div class="stat-label">Eng yaxshi seriya</div></div>
+            <div class="stat-card"><div class="stat-value" id="stat-stars">0</div><div class="stat-label">Yulduzchalar</div></div>
+            <div class="stat-card"><div class="stat-value" id="stat-days">0</div><div class="stat-label">Faol kunlar</div></div>
+        </div>
+        <div style="text-align:center; margin-top:20px;">
+            <button class="modal-btn" style="background:var(--danger);" onclick="resetProgress()">🗑️ Barcha natijalarni tozalash</button>
+        </div>
+    </section>
+
+    <section id="profile-section" class="section">
+        <h2 style="text-align:center; margin-bottom:20px;">👤 Mening profilim</h2>
+        <div class="avatar-section">
+            <p style="margin-bottom:10px; color:var(--text-soft);">O'zingga yoqqan qahramonni tanla:</p>
+            <div class="avatar-display" id="avatar-display">🧒</div>
+            <div class="avatar-grid" id="avatar-grid"></div>
+        </div>
+        <div style="text-align:center; margin-top:25px;">
+            <label style="font-weight:bold;">Ismingiz: </label>
+            <input type="text" id="user-name" placeholder="Ismingizni yozing" style="padding:10px 15px; border:2px solid var(--border); border-radius:10px; font-size:1rem; margin-left:10px; background:var(--card); color:var(--text);">
+            <button class="modal-btn" onclick="saveName()" style="margin-left:10px;">Saqlash</button>
+        </div>
+    </section>
+
+    <section id="game-area" class="game-area hidden">
+        <div class="game-header">
+            <h2 id="game-title">Fan nomi</h2>
+            <div class="game-controls">
+                <div class="timer-badge" id="timer-badge">⏱️ <span id="timer">30</span></div>
+                <button type="button" class="close-btn" onclick="closeGame()">✖ Yopish</button>
+            </div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-text">
+                <span id="progress-label">Savol 1 / 10</span>
+                <span id="progress-score">⭐ 0</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="question-box" class="question-box">
+            <p id="story-text" class="story-text hidden"></p>
+            <h3 id="question-text">Savol matni</h3>
+            <div id="options-container" class="options-grid"></div>
+        </div>
+        <div id="feedback-box" class="feedback-box hidden">
+            <p id="feedback-text"></p>
+            <div id="explanation-box" class="explanation-text hidden"></div>
+            <button type="button" id="next-btn" class="next-btn" onclick="nextQuestion()">Keyingi savol ➔</button>
+        </div>
+    </section>
+
+</main>
+
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+        <div class="modal-icon" id="modal-icon">🎉</div>
+        <h2 id="modal-title">Tabriklaymiz!</h2>
+        <p id="modal-text">Siz yangi yutuqqa erishdingiz!</p>
+        <button class="modal-btn" onclick="closeModal()">Davom etish</button>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>💙 2026 Bilimdon Bolajon — Bolalarim uchun sevgi bilan yaratildi</p>
+</footer>
+
+<script>
+const questionsDatabase = {
+    "1": {
+        matematika: [
+            { question: "5 + 3 nechaga teng?", options: ["7", "8", "9", "6"], answer: "8", explanation: "5 ga 3 ni qo'shsak 8 bo'ladi" },
+            { question: "10 dan 4 ni ayirsak necha qoladi?", options: ["5", "7", "6", "4"], answer: "6", explanation: "10 - 4 = 6" },
+            { question: "Qaysi son eng katta?", options: ["12", "9", "15", "11"], answer: "15", explanation: "15 soni 12, 9 va 11 dan katta" },
+            { question: "2 + 2 nechaga teng?", options: ["3", "4", "5", "6"], answer: "4", explanation: "Ikki qo'shuv ikki — to'rt" },
+            { question: "7 dan 2 ni ayiring", options: ["4", "5", "6", "3"], answer: "5", explanation: "7 - 2 = 5" },
+            { question: "Qaysi son 5 dan katta?", options: ["3", "4", "6", "2"], answer: "6", explanation: "6 > 5" },
+            { question: "3 ta olma va 2 ta olma — jami nechta?", options: ["4", "5", "6", "7"], answer: "5", explanation: "3 + 2 = 5" },
+            { question: "Eng kichik bir xonali son?", options: ["0", "1", "9", "5"], answer: "0", explanation: "0 eng kichik raqam" },
+            { question: "8 - 3 = ?", options: ["4", "5", "6", "3"], answer: "5", explanation: "8 dan 3 ni ayirsak 5 qoladi" },
+            { question: "Qaysi son juft?", options: ["3", "5", "4", "7"], answer: "4", explanation: "4 soni 2 ga qoldiqsiz bo'linadi" }
+        ],
+        onatili: [
+            { question: "O'zbek alifbosida nechta harf bor?", options: ["28 ta", "29 ta", "30 ta", "26 ta"], answer: "29 ta", explanation: "O'zbek alifbosi 29 ta harfdan iborat" },
+            { question: "'Kito...' so'zida qaysi harf tushib qolgan?", options: ["p", "b", "d", "t"], answer: "b", explanation: "To'g'ri so'z: Kitob" },
+            { question: "'Olma' so'zida nechta bo'g'in bor?", options: ["1 ta", "2 ta", "3 ta", "4 ta"], answer: "2 ta", explanation: "Ol-ma — 2 ta bo'g'in" },
+            { question: "Unli harflarni toping:", options: ["b, d", "a, o", "k, n", "t, r"], answer: "a, o", explanation: "a, o, u, i, e, é — unli harflar" },
+            { question: "'Maktab' so'zida nechta harf bor?", options: ["5", "6", "7", "8"], answer: "6", explanation: "M-a-k-t-a-b = 6 ta harf" },
+            { question: "Qaysi so'z ot?", options: ["yurmoq", "kitob", "chiroyli", "tez"], answer: "kitob", explanation: "Kitob — narsa nomi, ya'ni ot" },
+            { question: "Katta harf bilan qaysi so'z yoziladi?", options: ["kitob", "O'zbekiston", "maktab", "qalam"], answer: "O'zbekiston", explanation: "Davlat nomlari bosh harf bilan yoziladi" },
+            { question: "'Ona' so'zida nechta bo'g'in?", options: ["1", "2", "3", "4"], answer: "2", explanation: "O-na = 2 bo'g'in" },
+            { question: "Qaysi harf undosh?", options: ["a", "o", "b", "i"], answer: "b", explanation: "b — undosh harf" },
+            { question: "'Salom' so'zi nima ma'noni bildiradi?", options: ["Xayr", "Uchrashuv", "Rahmat", "Kechir"], answer: "Uchrashuv", explanation: "Salom — ko'rishganda aytiladi" }
+        ],
+        oqish: [
+            { story: "Bir bor ekan, bir yo'q ekan. Kichkina tipratikan o'rmonda qizil olma topib olibdi. U olmani do'sti quyoncha bilan bo'lishib yebdi.", question: "Tipratikan o'rmonda nima topib oldi?", options: ["Sabzi", "Qizil olma", "Yong'oq", "Qo'ziqorin"], answer: "Qizil olma", explanation: "Hikoyada aytilishicha, tipratikan qizil olma topdi" },
+            { story: "Topishmoq: O'zi kichkina, lekin hamma uyni qo'riqlaydi. U nima?", question: "Topishmoqning javobini toping:", options: ["Mushuk", "Qulf", "Soat", "Chiroq"], answer: "Qulf", explanation: "Qulf kichkina, lekin uyni qo'riqlaydi" },
+            { story: "Quyosh chiqdi. Bulutlar tarqaldi. Qushlar sayray boshladi. Bola bog'ga chiqdi.", question: "Bola qayerga chiqdi?", options: ["Maktabga", "Bog'ga", "Bozorga", "Uyga"], answer: "Bog'ga", explanation: "Matnda 'bola bog'ga chiqdi' deyilgan" },
+            { story: "Onam bozordan olma, nok va uzum olib keldi.", question: "Onam nima olib kelmadi?", options: ["Olma", "Nok", "Sabzi", "Uzum"], answer: "Sabzi", explanation: "Olma, nok va uzum olib kelindi, sabzi emas" },
+            { story: "Topishmoq: Yashil usti, qizil ichi, qora urug'i — bu nima?", question: "Topishmoq javobini toping:", options: ["Olma", "Tarvuz", "Bodom", "Uzum"], answer: "Tarvuz", explanation: "Tarvuzning po'sti yashil, ichi qizil, urug'i qora" },
+            { story: "Qishda qor yog'di. Bolalar qor odam yasadi. Uning burnini sabzidan qildi.", question: "Qor odamning burni nima?", options: ["Tayoq", "Sabzi", "Tosh", "Shox"], answer: "Sabzi", explanation: "Matnda burni sabzidan qilingani aytilgan" },
+            { story: "Mushuk sichqonni tutmoqchi bo'ldi. Sichqon iniga kirib ketdi.", question: "Sichqon qayerga kirdi?", options: ["Uyga", "Iniga", "Bog'ga", "Oshxonaga"], answer: "Iniga", explanation: "Sichqon o'z iniga yashirindi" },
+            { story: "Topishmoq: To'rt oyog'i bor, lekin yurolmaydi.", question: "Bu nima?", options: ["It", "Stol", "Odam", "Mushuk"], answer: "Stol", explanation: "Stolning 4 oyog'i bor, lekin u yurmaydi" },
+            { story: "Dadam menga yangi kitob sovg'a qildi. Men kitobni juda sevib o'qiyman.", question: "Dada nima sovg'a qildi?", options: ["O'yinchoq", "Kitob", "Kiyim", "Konfet"], answer: "Kitob", explanation: "Dada yangi kitob sovg'a qildi" },
+            { story: "Bahorda gullar ochildi. Ariplar guldan-gulga qo'ndi.", question: "Qachon gullar ochildi?", options: ["Qishda", "Bahorda", "Kuzda", "Yozda"], answer: "Bahorda", explanation: "Matnda bahorda gullar ochilgani aytilgan" }
+        ],
+        tabiat: [
+            { question: "Quyosh nima?", options: ["Yulduz", "Sayyora", "Oy", "Bulut"], answer: "Yulduz", explanation: "Quyosh — bizga eng yaqin yulduz" },
+            { question: "Bir yilda nechta fasl bor?", options: ["2", "3", "4", "5"], answer: "4", explanation: "Bahor, yoz, kuz, qish — 4 fasl" },
+            { question: "Suv qaysi haroratda muzlaydi?", options: ["100°C", "0°C", "50°C", "-10°C"], answer: "0°C", explanation: "Suv 0 darajada muzlaydi" },
+            { question: "Qaysi hayvon sut beradi?", options: ["Tovuq", "Sigir", "Baliq", "Ilon"], answer: "Sigir", explanation: "Sigir — sut beradigan hayvon" },
+            { question: "Daraxtlar nima yordamida o'sadi?", options: ["Ildiz, poya, barg", "Faqat barg", "Faqat ildiz", "Tosh"], answer: "Ildiz, poya, barg", explanation: "Daraxt ildiz, poya va barglardan iborat" },
+            { question: "Qushlar qayerda yashaydi?", options: ["Suvda", "Uyada", "Yer ostida", "Bulutta"], answer: "Uyada", explanation: "Qushlar uya qurib, shu yerda yashaydi" },
+            { question: "Eng katta hayvon qaysi?", options: ["Fil", "Sher", "Ko'k kit", "Jirafa"], answer: "Ko'k kit", explanation: "Ko'k kit — yer yuzidagi eng katta hayvon" },
+            { question: "Qaysi faslda qor yog'adi?", options: ["Bahor", "Yoz", "Kuz", "Qish"], answer: "Qish", explanation: "Qishda sovuq bo'lgani uchun qor yog'adi" },
+            { question: "Insonning nechta tishi bor (kattalarda)?", options: ["20", "28", "32", "40"], answer: "32", explanation: "Katta odamda 32 ta tish bo'ladi" },
+            { question: "Kamalak nechta rangdan iborat?", options: ["5", "6", "7", "8"], answer: "7", explanation: "Kamalak 7 rangdan iborat" }
+        ],
+        mantiq: [
+            { question: "Agar bugun seshanba bo'lsa, ertaga nima kun?", options: ["Dushanba", "Chorshanba", "Payshanba", "Juma"], answer: "Chorshanba", explanation: "Seshanbadan keyin chorshanba keladi" },
+            { question: "Qaysi biri ortiqcha? Olma, nok, sabzi, uzum", options: ["Olma", "Nok", "Sabzi", "Uzum"], answer: "Sabzi", explanation: "Sabzi sabzavot, qolganlari meva" },
+            { question: "1, 2, 3, 4, ... — keyingi son?", options: ["5", "6", "7", "8"], answer: "5", explanation: "Sanash davom etadi: 5" },
+            { question: "Onangizning onasi kim bo'ladi sizga?", options: ["Xola", "Buvi", "Ama", "Singil"], answer: "Buvi", explanation: "Onaning onasi — buvi (momoy)" },
+            { question: "Qaysi biri suvda suzadi?", options: ["Mushuk", "Baliq", "It", "Qush"], answer: "Baliq", explanation: "Baliq suvda yashaydi va suzadi" },
+            { question: "5 ta olmani 2 bolaga teng bo'lishib bo'ladimi?", options: ["Ha", "Yo'q", "Ba'zan", "Bilmayman"], answer: "Yo'q", explanation: "5 toq son, 2 ga teng bo'lib bo'lmaydi" },
+            { question: "Qaysi biri yashay olmaydi suvsiz?", options: ["Baliq", "Odam", "It", "Hammasi"], answer: "Hammasi", explanation: "Barcha tirik mavjudotlar suvga muhtoj" },
+            { question: "Kitobni qanday o'qishadi?", options: ["Yopiq", "Ochiq", "Ko'z yumib", "Quloq bilan"], answer: "Ochiq", explanation: "Kitobni ochib o'qishadi" },
+            { question: "2, 4, 6, 8, ... — keyingi son?", options: ["9", "10", "11", "12"], answer: "10", explanation: "Juft sonlar ketma-ketligi" },
+            { question: "Qaysi biri uchadi?", options: ["Mushuk", "Qush", "It", "Baliq"], answer: "Qush", explanation: "Qushlar qanotlari bilan uchadi" }
+        ],
+        english: [
+            { question: "'Cat' so'zi o'zbekcha nima?", options: ["It", "Mushuk", "Qush", "Baliq"], answer: "Mushuk", explanation: "Cat — mushuk" },
+            { question: "'Red' qaysi rang?", options: ["Ko'k", "Yashil", "Qizil", "Sariq"], answer: "Qizil", explanation: "Red — qizil rang" },
+            { question: "1 dan 5 gacha inglizcha sanang:", options: ["One, two, three, four, five", "A, b, c, d, e", "First, second...", "Un, deux..."], answer: "One, two, three, four, five", explanation: "1=One, 2=Two, 3=Three, 4=Four, 5=Five" },
+            { question: "'Dog' so'zi nima?", options: ["Mushuk", "It", "Ot", "Qo'y"], answer: "It", explanation: "Dog — it" },
+            { question: "'Hello' nima ma'noni bildiradi?", options: ["Xayr", "Salom", "Rahmat", "Kechir"], answer: "Salom", explanation: "Hello — salomlashish so'zi" },
+            { question: "'Book' nima?", options: ["Qalam", "Kitob", "Daftar", "Sinf"], answer: "Kitob", explanation: "Book — kitob" },
+            { question: "'Sun' nima?", options: ["Oy", "Yulduz", "Quyosh", "Bulut"], answer: "Quyosh", explanation: "Sun — quyosh" },
+            { question: "'Apple' nima?", options: ["Olma", "Nok", "Uzum", "Banan"], answer: "Olma", explanation: "Apple — olma" },
+            { question: "Ranglar: Blue — ?", options: ["Qizil", "Ko'k", "Yashil", "Sariq"], answer: "Ko'k", explanation: "Blue — ko'k rang" },
+            { question: "'Mother' kim?", options: ["Ota", "Ona", "Aka", "Singil"], answer: "Ona", explanation: "Mother — ona" }
+        ]
+    },
+    "2": {
+        matematika: [
+            { question: "25 + 14 nechaga teng?", options: ["38", "39", "40", "37"], answer: "39", explanation: "25 + 14 = 39" },
+            { question: "3 × 4 nechaga teng?", options: ["7", "10", "12", "16"], answer: "12", explanation: "3 marta 4 = 12" },
+            { question: "50 dan 18 ni ayirsak?", options: ["32", "42", "22", "38"], answer: "32", explanation: "50 - 18 = 32" },
+            { question: "6 × 7 = ?", options: ["36", "42", "48", "49"], answer: "42", explanation: "6 × 7 = 42" },
+            { question: "100 dan 45 ni ayiring", options: ["45", "55", "65", "35"], answer: "55", explanation: "100 - 45 = 55" },
+            { question: "5 × 5 = ?", options: ["20", "25", "30", "10"], answer: "25", explanation: "5 × 5 = 25" },
+            { question: "24 ni 4 ga bo'ling", options: ["4", "5", "6", "8"], answer: "6", explanation: "24 ÷ 4 = 6" },
+            { question: "1 metrda nechta sm bor?", options: ["10", "50", "100", "1000"], answer: "100", explanation: "1 metr = 100 sm" },
+            { question: "8 × 3 = ?", options: ["21", "24", "27", "32"], answer: "24", explanation: "8 × 3 = 24" },
+            { question: "Toq sonni toping:", options: ["4", "6", "7", "10"], answer: "7", explanation: "7 — toq son" }
+        ],
+        onatili: [
+            { question: "Kim? so'rog'iga javob bo'ladigan so'z:", options: ["Kitob", "O'qituvchi", "Daraxt", "Maktab"], answer: "O'qituvchi", explanation: "O'qituvchi — odam, 'kim?' so'rog'iga javob" },
+            { question: "'O'zbekiston' so'zi qanday harf bilan yoziladi?", options: ["Kichik", "Bosh", "Qalin", "Farqi yo'q"], answer: "Bosh", explanation: "Davlat nomi bosh harf bilan yoziladi" },
+            { question: "Fe'l nimani bildiradi?", options: ["Narsani", "Harakatni", "Belgini", "Soni"], answer: "Harakatni", explanation: "Fe'l — harakat yoki holatni bildiradi" },
+            { question: "Gap nechta turlarga bo'linadi?", options: ["2", "3", "4", "5"], answer: "3", explanation: "Dangasa, so'roq, undov — 3 xil gap" },
+            { question: "Ot nimani bildiradi?", options: ["Harakatni", "Narsa-buyumni", "Belgini", "Sonni"], answer: "Narsa-buyumni", explanation: "Ot — narsa, shaxs, hodisa nomini bildiradi" },
+            { question: "Sifat nima?", options: ["Harakat", "Narsa", "Belgi", "Son"], answer: "Belgi", explanation: "Sifat — narsaning belgisini bildiradi" },
+            { question: "Sinonim nima?", options: ["Teskari so'z", "Ma'nodosh so'z", "Uzun so'z", "Qisqa so'z"], answer: "Ma'nodosh so'z", explanation: "Sinonim — ma'nosi bir xil, shakli boshqa so'zlar" },
+            { question: "'Chiroyli' so'zi qaysi so'roqqa javob?", options: ["Kim?", "Nima?", "Qanaqa?", "Qancha?"], answer: "Qanaqa?", explanation: "Chiroyli — qanaqa? so'rog'iga javob" },
+            { question: "Antonim nima?", options: ["Ma'nodosh", "Teskari ma'noli", "Bir xil", "Uzun"], answer: "Teskari ma'noli", explanation: "Antonim — teskari ma'noli so'zlar (katta-kichik)" },
+            { question: "Qaysi gap undov?", options: ["Men maktabga bordim.", "Qanaqa chiroyli!", "Sen keldingmi?", "Kitob o'qi."], answer: "Qanaqa chiroyli!", explanation: "Undov gap his-tuyg'uni bildiradi" }
+        ],
+        oqish: [
+            { story: "Qishda ayiqlar iniga kirib uxlaydi. Bahor kelib, kunlar isigach ular uyg'onadi.", question: "Ayiqlar qachon uyg'onadi?", options: ["Kuzda", "Qishda", "Bahorda", "Yozda"], answer: "Bahorda", explanation: "Bahorda kunlar isigach ayiqlar uyg'onadi" },
+            { story: "Alisher Navoiy buyuk shoir bo'lgan. U bolaligida ko'p kitob o'qigan.", question: "Navoiy kim bo'lgan?", options: ["Rassom", "Shoir", "Doktor", "Uchuvchi"], answer: "Shoir", explanation: "Alisher Navoiy — buyuk o'zbek shoiri" },
+            { story: "Suv — hayot manbai. Uni tejash har birimizning burchimiz.", question: "Suv nima?", options: ["Oziq-ovqat", "Hayot manbai", "O'yinchoq", "Kiyim"], answer: "Hayot manbai", explanation: "Matnda suv — hayot manbai deyilgan" },
+            { story: "Bir kuni tulki bilan turna bir-birinikiga mehmon bo'ldi.", question: "Kim kimnikiga mehmon bo'ldi?", options: ["Mushuk bilan it", "Tulki bilan turna", "Quyon bilan tulki", "Bo'ri bilan tulki"], answer: "Tulki bilan turna", explanation: "Ertakda tulki bilan turna aytilgan" },
+            { story: "Toshkent — O'zbekistonning poytaxti. Bu yerda ko'p chiroyli binolar bor.", question: "O'zbekistonning poytaxti qayer?", options: ["Samarqand", "Buxoro", "Toshkent", "Xiva"], answer: "Toshkent", explanation: "Toshkent — poytaxt" },
+            { story: "Onam har kuni ertalab nonushta tayyorlaydi. Men maktabga borishdan oldin nonushta qilaman.", question: "Bola qachon nonushta qiladi?", options: ["Kechqurun", "Tushda", "Maktabdan oldin", "Uxlashdan oldin"], answer: "Maktabdan oldin", explanation: "Matnda maktabga borishdan oldin nonushta qilingani aytilgan" },
+            { story: "Maqol: Bilim — boylik, bilimsiz — qashshoqlik.", question: "Bilim nima?", options: ["Boylik", "Qashshoqlik", "O'yin", "Dam"], answer: "Boylik", explanation: "Maqolda bilim — boylik deyilgan" },
+            { story: "Amir Temur buyuk sarkarda va davlat arbobi bo'lgan.", question: "Amir Temur kim bo'lgan?", options: ["Shoir", "Sarkarda", "Rassom", "Dehqon"], answer: "Sarkarda", explanation: "Amir Temur — sarkarda va davlat arbobi" },
+            { story: "Tabiatni asrang! Daraxtlarni kesmang! Qushlarga ozuq bering!", question: "Nima qilmaslik kerak?", options: ["Qushlarga ozuq berish", "Daraxtlarni kesish", "Gul ekish", "Suv tejash"], answer: "Daraxtlarni kesish", explanation: "Matnda daraxtlarni kesmang deyilgan" },
+            { story: "Topishmoq: Yashil o'tda o'tirar, kiyim-kechak ko'p kiyar.", question: "Bu nima?", options: ["It", "Karam", "Daraxt", "Qush"], answer: "Karam", explanation: "Karamning barglari yashil va ko'p" }
+        ],
+        tabiat: [
+            { question: "Yerning shakli qanday?", options: ["To'rtburchak", "Uchburchak", "Shar", "Tekis"], answer: "Shar", explanation: "Yer shar shaklida" },
+            { question: "O'zbekistonda qaysi cho'l bor?", options: ["Sahroi Kabir", "Qizilqum", "Gobi", "Antarktida"], answer: "Qizilqum", explanation: "Qizilqum — O'zbekistondagi eng katta cho'l" },
+            { question: "Eng katta okean?", options: ["Atlantika", "Hind", "Tinch", "Shimoliy"], answer: "Tinch", explanation: "Tinch okean — eng katta okean" },
+            { question: "O'zbekistonda qaysi ko'l bor?", options: ["Baykal", "Orol", "Viktoriya", "Baltiq"], answer: "Orol", explanation: "Orol ko'li O'zbekiston hududida joylashgan" },
+            { question: "Qaysi hayvon O'zbekistonda yashaydi?", options: ["Pingvin", "Qoplon", "Ko'k kit", "Kanguru"], answer: "Qoplon", explanation: "Qoplon O'zbekiston Qizil kitobiga kiritilgan" },
+            { question: "Quyosh tizimida nechta sayyora bor?", options: ["6", "7", "8", "9"], answer: "8", explanation: "8 ta sayyora" },
+            { question: "Eng uzun daryo?", options: ["Amudaryo", "Nil", "Sirdaryo", "Volga"], answer: "Nil", explanation: "Nil — dunyodagi eng uzun daryo" },
+            { question: "Qaysi oyda kuz boshlanadi?", options: ["Iyun", "Sentyabr", "Dekabr", "Mart"], answer: "Sentyabr", explanation: "Kuz sentyabrda boshlanadi" },
+            { question: "Eng baland tog'?", options: ["Elbrus", "Everest", "Xon Tengri", "Hazrati Sulton"], answer: "Everest", explanation: "Everest — dunyodagi eng baland tog'" },
+            { question: "O'zbekistonda qaysi tog' bor?", options: ["Everest", "Hazrati Sulton", "Elbrus", "Fuji"], answer: "Hazrati Sulton", explanation: "Hazrati Sulton — O'zbekistondagi eng baland cho'qqi" }
+        ],
+        mantiq: [
+            { question: "Agar 1 = 5, 2 = 10, 3 = 15, 4 = ?", options: ["15", "20", "25", "30"], answer: "20", explanation: "Har bir son 5 ga ko'paytirilmoqda" },
+            { question: "Qaysi biri ortiqcha? It, mushuk, stol, ot", options: ["It", "Mushuk", "Stol", "Ot"], answer: "Stol", explanation: "Stol — narsa, qolganlari hayvon" },
+            { question: "1, 1, 2, 3, 5, 8, ... — keyingi son?", options: ["11", "12", "13", "14"], answer: "13", explanation: "Fibonachchi: 5+8=13" },
+            { question: "Aka va uka. Aka ukasidan 5 yosh katta. Uka 7 yoshda. Aka nechchida?", options: ["10", "11", "12", "13"], answer: "12", explanation: "7 + 5 = 12" },
+            { question: "3 ta olmani 3 bolaga teng bo'lishib berish kerak. Bittasi savatchada qolishi kerak. Qanday?", options: ["Bo'lmaydi", "Oxirgi bola savatcha bilan oladi", "Kesib berish", "Bilmayman"], answer: "Oxirgi bola savatcha bilan oladi", explanation: "Oxirgi bola olmani savatcha bilan oladi" },
+            { question: "Qaysi biri boshqalardan farq qiladi? 2, 4, 6, 9, 10", options: ["2", "4", "9", "10"], answer: "9", explanation: "9 — toq son, qolganlari juft" },
+            { question: "Soat 3 da, minut 12 da. Necha soat?", options: ["3:00", "12:03", "6:00", "9:00"], answer: "3:00", explanation: "Soat 3, minut 12 da bo'lsa — 3:00" },
+            { question: "5 ta sham yonib turardi. 2 ta o'chirildi. Nechta sham qoldi?", options: ["3", "5", "2", "0"], answer: "2", explanation: "2 ta sham o'chirildi, 3 tasi yonib tugadi" },
+            { question: "Qaysi biri boshqacha? Olma, nok, kartoshka, uzum", options: ["Olma", "Nok", "Kartoshka", "Uzum"], answer: "Kartoshka", explanation: "Kartoshka — sabzavot, qolganlari meva" },
+            { question: "Ona — qiz. Ona 30 yoshda, qiz 5 yoshda. 10 yildan keyin ona qizidan nechta yosh katta?", options: ["25", "30", "35", "Hech qachon katta bo'lmaydi"], answer: "25", explanation: "Yosh farqi doim bir xil: 30-5=25" }
+        ],
+        english: [
+            { question: "'School' nima?", options: ["Uy", "Maktab", "Bozor", "Bog'"], answer: "Maktab", explanation: "School — maktab" },
+            { question: "Ranglar: 'Green' — ?", options: ["Qizil", "Ko'k", "Yashil", "Sariq"], answer: "Yashil", explanation: "Green — yashil" },
+            { question: "'Family' nima?", options: ["Do'st", "Oila", "Maktab", "Shahar"], answer: "Oila", explanation: "Family — oila" },
+            { question: "'Teacher' kim?", options: ["O'quvchi", "O'qituvchi", "Shifokor", "Haydovchi"], answer: "O'qituvchi", explanation: "Teacher — o'qituvchi" },
+            { question: "'Water' nima?", options: ["Olov", "Suv", "Havo", "Tuproq"], answer: "Suv", explanation: "Water — suv" },
+            { question: "10 inglizcha qanday?", options: ["Five", "Ten", "Twenty", "Fifteen"], answer: "Ten", explanation: "10 = Ten" },
+            { question: "'Happy' nima?", options: ["G'amgin", "Baxtli", "Charchagan", "Qo'rqqan"], answer: "Baxtli", explanation: "Happy — baxtli" },
+            { question: "'House' nima?", options: ["Mashina", "Uy", "Ko'cha", "Daraxt"], answer: "Uy", explanation: "House — uy" },
+            { question: "'Friend' kim?", options: ["Dushman", "Do'st", "Oila", "Qo'shni"], answer: "Do'st", explanation: "Friend — do'st" },
+            { question: "Hafta kunlari: 'Monday' — ?", options: ["Seshanba", "Dushanba", "Chorshanba", "Juma"], answer: "Dushanba", explanation: "Monday — dushanba" }
+        ]
+    },
+    "3": {
+        matematika: [
+            { question: "48 ni 6 ga bo'lsak?", options: ["6", "7", "8", "9"], answer: "8", explanation: "48 ÷ 6 = 8" },
+            { question: "Kvadrat tomoni 5 sm. Perimetri?", options: ["10 sm", "15 sm", "20 sm", "25 sm"], answer: "20 sm", explanation: "P = 4 × 5 = 20 sm" },
+            { question: "1 soatda necha daqiqa?", options: ["30", "45", "60", "100"], answer: "60", explanation: "1 soat = 60 daqiqa" },
+            { question: "125 × 4 = ?", options: ["400", "500", "450", "550"], answer: "500", explanation: "125 × 4 = 500" },
+            { question: "9 × 9 = ?", options: ["72", "81", "90", "99"], answer: "81", explanation: "9 × 9 = 81" },
+            { question: "1 km da necha m?", options: ["100", "500", "1000", "10000"], answer: "1000", explanation: "1 km = 1000 m" },
+            { question: "144 ni 12 ga bo'ling", options: ["10", "11", "12", "14"], answer: "12", explanation: "144 ÷ 12 = 12" },
+            { question: "To'g'ri to'rtburchak yuzi: bo'yi 6 sm, eni 4 sm", options: ["10 sm²", "20 sm²", "24 sm²", "28 sm²"], answer: "24 sm²", explanation: "S = 6 × 4 = 24 sm²" },
+            { question: "1 tonnada necha kg?", options: ["10", "100", "1000", "10000"], answer: "1000", explanation: "1 t = 1000 kg" },
+            { question: "7 × 8 = ?", options: ["54", "56", "58", "64"], answer: "56", explanation: "7 × 8 = 56" }
+        ],
+        onatili: [
+            { question: "Fe'l nimani bildiradi?", options: ["Narsani", "Harakat va holatni", "Belgini", "Soni"], answer: "Harakat va holatni", explanation: "Fe'l — harakat yoki holatni bildiradi" },
+            { question: "Sifat qanday so'roqqa javob?", options: ["Kim?", "Qanday?", "Nechta?", "Nima qildi?"], answer: "Qanday?", explanation: "Sifat — qanday? qanaqa? so'roqlariga javob" },
+            { question: "Gapning bosh bo'laklari?", options: ["Ega va kesim", "Aniqlovchi", "Hol", "To'ldiruvchi"], answer: "Ega va kesim", explanation: "Gapning asosiy bo'laklari — ega va kesim" },
+            { question: "Ot nima?", options: ["Harakat", "Narsa-buyum", "Belgi", "Son"], answer: "Narsa-buyum", explanation: "Ot — narsa, shaxs nomini bildiradi" },
+            { question: "Ravish nimani bildiradi?", options: ["Narsani", "Harakatning belgisini", "Sonni", "Narsa nomini"], answer: "Harakatning belgisini", explanation: "Ravish — harakatning qanday bajarilganini bildiradi" },
+            { question: "Ko'plikdagi ot qaysi?", options: ["Kitob", "Kitoblar", "Kitobning", "Kitobga"], answer: "Kitoblar", explanation: "-lar qo'shimchasi ko'plikni bildiradi" },
+            { question: "Sinonim: 'Chiroyli' — ?", options: ["Xunuk", "Go'zal", "Katta", "Kichik"], answer: "Go'zal", explanation: "Chiroyli = go'zal" },
+            { question: "Antonim: 'Katta' — ?", options: ["Katta", "Kichik", "Uzun", "Qisqa"], answer: "Kichik", explanation: "Katta ↔ kichik" },
+            { question: "Qaysi gap so'roq?", options: ["Men keldim.", "Sen keldingmi?", "Qanaqa chiroyli!", "Kel."], answer: "Sen keldingmi?", explanation: "So'roq gap savol bildiradi" },
+            { question: "Old qo'shimcha qaysi so'zda?", options: ["Maktabda", "Keldi", "Borardi", "Qaytdi"], answer: "Qaytdi", explanation: "'Qay-' — old qo'shimcha" }
+        ],
+        oqish: [
+            { story: "Maqol: Bilagi zo'r birni yiqar, bilimi zo'r — ...", question: "Davom ettiring:", options: ["hech kimni yiqmas", "mingni yiqar", "do'st orttirar", "g'olib bo'lar"], answer: "mingni yiqar", explanation: "Bilagi zo'r birni yiqar, bilimi zo'r mingni yiqar" },
+            { story: "Abu Ali ibn Sino — buyuk tabib va olim. U 'Tib qonunlari' asarini yozgan.", question: "Ibn Sino kim bo'lgan?", options: ["Shoir", "Tabib", "Rassom", "Sarkarda"], answer: "Tabib", explanation: "Ibn Sino — buyuk tabib" },
+            { story: "Suv — hayot. Uni isrof qilmang! Har bir tomchisi qadrli.", question: "Nima qadrlangan?", options: ["Oltin", "Suv", "Pul", "Vaqt"], answer: "Suv", explanation: "Matnda suv qadrlangan" },
+            { story: "Mirzo Ulug'bek — astronomiya olimi. U Samarqandda rasadxona qurdirgan.", question: "Ulug'bek nima qurdirgan?", options: ["Masjid", "Rasadxona", "Maktab", "Ko'prik"], answer: "Rasadxona", explanation: "Mirzo Ulug'bek Samarqandda rasadxona qurdirgan" },
+            { story: "Maqol: Kitob — aql chirog'i.", question: "Kitob nima?", options: ["O'yinchoq", "Aql chirog'i", "Yuk", "Kiyim"], answer: "Aql chirog'i", explanation: "Kitob — aql chirog'i" },
+            { story: "Bobur — buyuk sarkarda va shoir. U 'Boburnoma' asarini yozgan.", question: "Bobur qaysi asarni yozgan?", options: ["Xamsa", "Boburnoma", "Qutadg'u bilig", "Avesto"], answer: "Boburnoma", explanation: "Boburning asari — Boburnoma" },
+            { story: "O'zbekiston — mustaqil davlat. Poytaxti — Toshkent.", question: "Poytaxt qayer?", options: ["Samarqand", "Toshkent", "Buxoro", "Xiva"], answer: "Toshkent", explanation: "O'zbekiston poytaxti — Toshkent" },
+            { story: "Maqol: Vatanning tuzini yegan, uning haqqini bermas.", question: "Maqol nima haqida?", options: ["Do'stlik", "Vatan", "Mehnat", "Ilm"], answer: "Vatan", explanation: "Bu maqol vatan haqida" },
+            { story: "Bir kishi cho'lda ketayotgan edi. U charchadi. Daraxtning soyasida dam oldi.", question: "Kishi qayerda dam oldi?", options: ["Uyda", "Daraxt soyasida", "Suv bo'yida", "Tog'da"], answer: "Daraxt soyasida", explanation: "Matnda daraxt soyasida dam olgani aytilgan" },
+            { story: "Navoiy: 'Ilm axtarish har bir musulmon erkak va ayolga farzdir.'", question: "Kim uchun farz?", options: ["Faqat erkaklarga", "Faqat ayollarga", "Har bir musulmonga", "Hech kimga"], answer: "Har bir musulmonga", explanation: "Ilm — barcha musulmonlarga farz" }
+        ],
+        tabiat: [
+            { question: "O'simliklar qanday ovqatlanadi?", options: ["Tuproqdan", "Fotosintez orqali", "Suvdan", "Havodan"], answer: "Fotosintez orqali", explanation: "O'simliklar quyosh yordamida fotosintez qiladi" },
+            { question: "Inson tanasida nechta suyak bor?", options: ["106", "206", "306", "406"], answer: "206", explanation: "Katta odamda 206 ta suyak bor" },
+            { question: "Qon qaysi a'zoda tozalanadi?", options: ["Yurak", "Jigar", "O'pka", "Buyrak"], answer: "Buyrak", explanation: "Buyrak qonni tozalaydi" },
+            { question: "Eng katta a'zo?", options: ["Yurak", "Jigar", "Teri", "Miya"], answer: "Teri", explanation: "Teri — eng katta a'zo" },
+            { question: "Qushlar qanday ko'payadi?", options: ["Tuxum qo'yib", "Tug'ib", "Bo'linib", "Kurtaklanib"], answer: "Tuxum qo'yib", explanation: "Qushlar tuxum qo'yib ko'payadi" },
+            { question: "Yerning atmosferasida qaysi gaz ko'p?", options: ["Kislorod", "Azot", "Uglerod", "Vodorod"], answer: "Azot", explanation: "Atmosferaning 78% i azot" },
+            { question: "Suv qaysi haroratda qaynaydi?", options: ["50°C", "100°C", "150°C", "200°C"], answer: "100°C", explanation: "Suv 100°C da qaynaydi" },
+            { question: "Eng kichik qush?", options: ["Tovuq", "To'yxon", "Kolibri", "Bulutbul"], answer: "Kolibri", explanation: "Kolibri — dunyodagi eng kichik qush" },
+            { question: "Quyosh qanday energiya beradi?", options: ["Issiqlik va yorug'lik", "Faqat issiqlik", "Faqat yorug'lik", "Elektr"], answer: "Issiqlik va yorug'lik", explanation: "Quyosh issiqlik va yorug'lik beradi" },
+            { question: "Inson qoni qaysi rangda?", options: ["Ko'k", "Qizil", "Yashil", "Sariq"], answer: "Qizil", explanation: "Inson qoni qizil rangda" }
+        ],
+        mantiq: [
+            { question: "Agar A > B va B > C bo'lsa, A va C qanday?", options: ["A < C", "A = C", "A > C", "Bilmayman"], answer: "A > C", explanation: "A > B > C, demak A > C" },
+            { question: "Qaysi son ortiqcha? 3, 9, 27, 16, 81", options: ["3", "9", "16", "81"], answer: "16", explanation: "Qolganlari 3 ning darajasi, 16 — 4 ning kvadrati" },
+            { question: "Soat 15:30 da. Necha soat?", options: ["3:30 tushdan keyin", "15:30 ertalab", "3:30 ertalab", "Hech biri"], answer: "3:30 tushdan keyin", explanation: "15:30 = 3:30 tushdan keyin" },
+            { question: "1, 4, 9, 16, ... — keyingi son?", options: ["20", "24", "25", "36"], answer: "25", explanation: "Kvadratlar: 1², 2², 3², 4², 5²=25" },
+            { question: "3 ta olma, 4 ta nok — jami nechta meva?", options: ["5", "6", "7", "8"], answer: "7", explanation: "3 + 4 = 7" },
+            { question: "Qaysi biri boshqacha? Kvadrat, to'rtburchak, uchburchak, shar", options: ["Kvadrat", "To'rtburchak", "Uchburchak", "Shar"], answer: "Shar", explanation: "Shar — hajmli, qolganlari yassi" },
+            { question: "20 ta yong'oqni 4 bolaga teng bo'lishib bersak, har biriga nechta?", options: ["4", "5", "6", "8"], answer: "5", explanation: "20 ÷ 4 = 5" },
+            { question: "Qaysi biri ortiqcha? Dushanba, Seshanba, Yanvar, Chorshanba", options: ["Dushanba", "Seshanba", "Yanvar", "Chorshanba"], answer: "Yanvar", explanation: "Yanvar — oy, qolganlari hafta kuni" },
+            { question: "A = 1, B = 2, C = 3. A + B + C = ?", options: ["5", "6", "7", "8"], answer: "6", explanation: "1 + 2 + 3 = 6" },
+            { question: "Qaysi son 2 ga ham, 3 ga ham bo'linadi?", options: ["4", "6", "8", "9"], answer: "6", explanation: "6 = 2×3" }
+        ],
+        english: [
+            { question: "'Weather' nima?", options: ["Ob-havo", "Suv", "Ovqat", "Vaqt"], answer: "Ob-havo", explanation: "Weather — ob-havo" },
+            { question: "'Yesterday' qachon?", options: ["Bugun", "Ertaga", "Kecha", "Har doim"], answer: "Kecha", explanation: "Yesterday — kecha" },
+            { question: "'Animals' nima?", options: ["O'simliklar", "Hayvonlar", "Qushlar", "Baliqlar"], answer: "Hayvonlar", explanation: "Animals — hayvonlar" },
+            { question: "Ranglar: 'Yellow' — ?", options: ["Qizil", "Ko'k", "Sariq", "Yashil"], answer: "Sariq", explanation: "Yellow — sariq" },
+            { question: "'Month' nima?", options: ["Hafta", "Oy", "Yil", "Kun"], answer: "Oy", explanation: "Month — oy (vaqt birligi)" },
+            { question: "'Breakfast' qachon?", options: ["Ertalab", "Tushda", "Kechqurun", "Tunda"], answer: "Ertalab", explanation: "Breakfast — ertalabki nonushta" },
+            { question: "'Cold' nima?", options: ["Issiq", "Sovuq", "Iliq", "Nam"], answer: "Sovuq", explanation: "Cold — sovuq" },
+            { question: "'Brother' kim?", options: ["Opa", "Aka-uka", "Singil", "Ota"], answer: "Aka-uka", explanation: "Brother — aka yoki uka" },
+            { question: "'Number' nima?", options: ["Harf", "Son", "So'z", "Gap"], answer: "Son", explanation: "Number — son" },
+            { question: "'Big' nima?", options: ["Kichik", "Katta", "O'rta", "Qisqa"], answer: "Katta", explanation: "Big — katta" }
+        ]
+    },
+    "4": {
+        matematika: [
+            { question: "120 × 5 = ?", options: ["500", "600", "650", "550"], answer: "600", explanation: "120 × 5 = 600" },
+            { question: "1 km da necha m?", options: ["100", "500", "1000", "10000"], answer: "1000", explanation: "1 km = 1000 m" },
+            { question: "To'g'ri to'rtburchak yuzi: 8 sm × 4 sm", options: ["12 sm²", "24 sm²", "32 sm²", "16 sm²"], answer: "32 sm²", explanation: "S = 8 × 4 = 32 sm²" },
+            { question: "2500 ÷ 5 = ?", options: ["400", "500", "600", "700"], answer: "500", explanation: "2500 ÷ 5 = 500" },
+            { question: "15 × 15 = ?", options: ["200", "215", "225", "250"], answer: "225", explanation: "15 × 15 = 225" },
+            { question: "3/4 + 1/4 = ?", options: ["1", "1/2", "2/4", "3/8"], answer: "1", explanation: "3/4 + 1/4 = 4/4 = 1" },
+            { question: "1 kg da necha g?", options: ["10", "100", "1000", "10000"], answer: "1000", explanation: "1 kg = 1000 g" },
+            { question: "144 ning kvadrat ildizi?", options: ["10", "11", "12", "14"], answer: "12", explanation: "√144 = 12" },
+            { question: "Doira perimetri qanday topiladi?", options: ["πd", "a+b", "a×b", "4a"], answer: "πd", explanation: "Perimetr = π × diametr" },
+            { question: "25% nima?", options: ["1/2", "1/4", "1/5", "1/10"], answer: "1/4", explanation: "25% = 1/4" }
+        ],
+        onatili: [
+            { question: "Gapning bosh bo'laklari?", options: ["Ega va kesim", "Aniqlovchi", "Hol", "To'ldiruvchi"], answer: "Ega va kesim", explanation: "Ega va kesim — gapning asosiy bo'laklari" },
+            { question: "Ot nima?", options: ["Harakat", "Shaxs va narsa-buyum", "Belgi", "Son"], answer: "Shaxs va narsa-buyum", explanation: "Ot — shaxs, narsa, hodisa nomi" },
+            { question: "Murakkab gap qanday?", options: ["1 ta asosiy", "2+ ta oddiy gapdan", "So'roq", "Undov"], answer: "2+ ta oddiy gapdan", explanation: "Murakkab gap 2 yoki undan ortiq oddiy gapdan tuziladi" },
+            { question: "Ravish qanday so'roqqa javob?", options: ["Kim?", "Qanday?", "Nima?", "Qayer?"], answer: "Qanday?", explanation: "Ravish — qanday? qachon? qayerda? so'roqlariga javob" },
+            { question: "Ko'makchi fe'l qaysi?", options: ["Yozdi", "Kelardi", "Chiroyli", "Kitob"], answer: "Kelardi", explanation: "'-ardi' — ko'makchi fe'l qo'shimchasi" },
+            { question: "Gapning bo'laklarini toping: 'Bola maktabga bordi.' — 'maktabga' nima?", options: ["Ega", "Kesim", "To'ldiruvchi", "Aniqlovchi"], answer: "To'ldiruvchi", explanation: "Maktabga — qayerga? — to'ldiruvchi" },
+            { question: "Qaysi so'z fe'l?", options: ["Kitob", "Chiroyli", "Yozmoq", "Tez"], answer: "Yozmoq", explanation: "Yozmoq — fe'l" },
+            { question: "Biriktiruvchi bog'lovchi qaysi?", options: ["va", "lekin", "chunki", "agar"], answer: "va", explanation: "'Va' — biriktiruvchi bog'lovchi" },
+            { question: "Zid bog'lovchi qaysi?", options: ["va", "lekin", "ham", "yoki"], answer: "lekin", explanation: "'Lekin' — zid bog'lovchi" },
+            { question: "So'z turkumlarida nechta mustaqil turkum bor?", options: ["3", "4", "5", "6"], answer: "5", explanation: "Ot, sifat, son, olmosh, fe'l — 5 ta mustaqil" }
+        ],
+        oqish: [
+            { story: "Alisher Navoiy 1441-yil 9-fevralda Hirot shahrida tavallud topgan.", question: "Navoiy qaysi shaharda tug'ilgan?", options: ["Samarqand", "Buxoro", "Hirot", "Toshkent"], answer: "Hirot", explanation: "Navoiy Hirot shahrida tug'ilgan" },
+            { story: "Zulfiya — mashhur o'zbek shoirasi. U 'Sen yo'qsan' she'rini yozgan.", question: "Zulfiya kim?", options: ["Rassom", "Shoira", "Qo'shiqchi", "Olima"], answer: "Shoira", explanation: "Zulfiya — mashhur shoira" },
+            { story: "O'zbekiston bayrog'i havo-rang, oq va yashil ranglardan iborat.", question: "Bayroqda nechta rang bor?", options: ["1", "2", "3", "4"], answer: "3", explanation: "Havo-rang, oq, yashil — 3 ta asosiy rang" },
+            { story: "Konstitutsiya — davlatning asosiy qonuni. U 1992-yilda qabul qilingan.", question: "Konstitutsiya qachon qabul qilingan?", options: ["1991", "1992", "1993", "1994"], answer: "1992", explanation: "Konstitutsiya 1992-yilda qabul qilingan" },
+            { story: "Maqol: 'Vatan — onangdek, hurmat qil.'", question: "Maqol nima haqida?", options: ["Do'stlik", "Vatan", "Mehnat", "Ilm"], answer: "Vatan", explanation: "Maqol vatan haqida" },
+            { story: "Muhammad al-Xorazmiy — buyuk matematik. U algebra faniga asos solgan.", question: "Al-Xorazmiy qaysi fanga asos solgan?", options: ["Geometriya", "Algebra", "Fizika", "Astronomiya"], answer: "Algebra", explanation: "Al-Xorazmiy — algebra asoschisi" },
+            { story: "O'zbekiston mustaqilligi 1991-yil 1-sentyabrda e'lon qilingan.", question: "Mustaqillik qachon?", options: ["1990", "1991", "1992", "1993"], answer: "1991", explanation: "Mustaqillik 1991-yil 1-sentyabrda e'lon qilingan" },
+            { story: "Ahmad Donish — tojik-sharq mutafakkiri. U 'Nodirabegim' asarini yozgan.", question: "Donish kim bo'lgan?", options: ["Shoir", "Mutafakkir", "Sarkarda", "Tabib"], answer: "Mutafakkir", explanation: "Ahmad Donish — mutafakkir" },
+            { story: "Maqol: 'Mehnat — baxt manbai.'", question: "Baxt manbai nima?", options: ["Pul", "Mehnat", "Vaqt", "Omad"], answer: "Mehnat", explanation: "Mehnat — baxt manbai" },
+            { story: "Abdulla Qodiriy — 'O'tkan kunlar' romanining muallifi.", question: "'O'tkan kunlar' muallifi kim?", options: ["Fitrat", "Qodiriy", "Cholpon", "Cho'lpon"], answer: "Qodiriy", explanation: "'O'tkan kunlar' — Qodiriyning asari" }
+        ],
+        tabiat: [
+            { question: "Fotosintez nima?", options: ["O'simliklar ovqati", "Hayvonlar ovqati", "Suv tozalash", "Havo tozalash"], answer: "O'simliklar ovqati", explanation: "Fotosintez — o'simliklar quyosh yordamida ovqat tayyorlashi" },
+            { question: "Qon aylanish tizimining asosi?", options: ["Miya", "Yurak", "O'pka", "Jigar"], answer: "Yurak", explanation: "Yurak qonni haydaydi" },
+            { question: "Eng katta materik?", options: ["Afrika", "Yevrosiyo", "Shim. Amerika", "Antarktida"], answer: "Yevrosiyo", explanation: "Yevrosiyo — eng katta materik" },
+            { question: "Ozon qatlami nima qiladi?", options: ["Issiqlik beradi", "Zararli nurlardan saqlaydi", "Suv beradi", "Havo beradi"], answer: "Zararli nurlardan saqlaydi", explanation: "Ozon qatlami Quyoshning zararli nurlaridan saqlaydi" },
+            { question: "Elektr toki qanday o'lchanadi?", options: ["Vatt", "Amper", "Volt", "Om"], answer: "Amper", explanation: "Tok kuchi amperda o'lchanadi" },
+            { question: "Eng kichik zarracha?", options: ["Atom", "Molekula", "Proton", "Elektron"], answer: "Elektron", explanation: "Elektron — eng kichik zarrachalardan biri" },
+            { question: "Sutemizuvchilar qanday ko'payadi?", options: ["Tuxum qo'yib", "Tug'ib", "Bo'linib", "Kurtaklanib"], answer: "Tug'ib", explanation: "Sutemizuvchilar bola tug'adi" },
+            { question: "O'pkaning vazifasi?", options: ["Ovqat hazm qilish", "Gaz almashinuvi", "Qon tozalash", "Harakat"], answer: "Gaz almashinuvi", explanation: "O'pka kislorod oladi, CO2 chiqaradi" },
+            { question: "Eng tez hayvon?", options: ["Sher", "Gepard", "Ot", "Qush"], answer: "Gepard", explanation: "Gepard — eng tez yuguradigan hayvon" },
+            { question: "Yerning Quyosh atrofida aylanishi qancha vaqt?", options: ["24 soat", "30 kun", "365 kun", "100 kun"], answer: "365 kun", explanation: "Yer Quyosh atrofida 365 kunda aylanadi" }
+        ],
+        mantiq: [
+            { question: "Agar x=3, y=4 bo'lsa, x² + y² = ?", options: ["7", "12", "25", "49"], answer: "25", explanation: "3² + 4² = 9 + 16 = 25" },
+            { question: "2, 6, 12, 20, ... — keyingi son?", options: ["28", "30", "32", "36"], answer: "30", explanation: "Farqlar: 4, 6, 8, 10 — keyingi 30" },
+            { question: "1/2 + 1/3 = ?", options: ["2/5", "5/6", "1/6", "2/6"], answer: "5/6", explanation: "1/2 + 1/3 = 3/6 + 2/6 = 5/6" },
+            { question: "Agar 5 kishi 5 kunda 5 ta mashina yuvasa, 100 kishi 100 kunda nechta mashina yuvadi?", options: ["100", "500", "1000", "2000"], answer: "2000", explanation: "5 kishi 5 kunda 5 ta → 100 kishi 100 kunda 2000 ta" },
+            { question: "Qaysi son boshqacha? 11, 13, 15, 17, 19", options: ["11", "13", "15", "17"], answer: "15", explanation: "15 — tub emas (3×5), qolganlari tub son" },
+            { question: "Soat 9:15 da. Soat va minut strelkalari orasidagi burchak?", options: ["170°", "172.5°", "180°", "160°"], answer: "172.5°", explanation: "9×30 + 15×0.5 - 15×6 = 277.5 - 90 = 172.5°" },
+            { question: "Qaysi geometrik shaklning burchaklari yig'indisi 180°?", options: ["Kvadrat", "Uchburchak", "To'rtburchak", "Beshburchak"], answer: "Uchburchak", explanation: "Uchburchak burchaklari yig'indisi = 180°" },
+            { question: "Agar A = B, B = C bo'lsa, A va C qanday?", options: ["A > C", "A < C", "A = C", "Farq qiladi"], answer: "A = C", explanation: "A=B=C, demak A=C" },
+            { question: "1, 8, 27, 64, ... — keyingi son?", options: ["100", "125", "128", "216"], answer: "125", explanation: "1³, 2³, 3³, 4³, 5³=125" },
+            { question: "Qaysi son 2, 3, 5 ga bo'linadi?", options: ["15", "20", "30", "45"], answer: "30", explanation: "30 = 2×3×5" }
+        ],
+        english: [
+            { question: "'Tomorrow' qachon?", options: ["Kecha", "Bugun", "Ertaga", "Har doim"], answer: "Ertaga", explanation: "Tomorrow — ertaga" },
+            { question: "'Beautiful' nima?", options: ["Xunuk", "Chiroyli", "Katta", "Kichik"], answer: "Chiroyli", explanation: "Beautiful — chiroyli" },
+            { question: "'Country' nima?", options: ["Shahar", "Qishloq", "Davlat", "Ko'cha"], answer: "Davlat", explanation: "Country — davlat" },
+            { question: "'Always' qachon?", options: ["Hech qachon", "Ba'zan", "Har doim", "Kamdan-kam"], answer: "Har doim", explanation: "Always — har doim" },
+            { question: "'Seasons' nechta?", options: ["2", "3", "4", "5"], answer: "4", explanation: "4 ta fasl: spring, summer, autumn, winter" },
+            { question: "'Homework' nima?", options: ["Uy ishi", "Uy vazifasi", "O'yin", "Dam"], answer: "Uy vazifasi", explanation: "Homework — uy vazifasi" },
+            { question: "'Difficult' nima?", options: ["Oson", "Qiyin", "Qiziq", "Zerikarli"], answer: "Qiyin", explanation: "Difficult — qiyin" },
+            { question: "'Together' qanday?", options: ["Yolg'iz", "Birga", "Alohida", "Tez"], answer: "Birga", explanation: "Together — birga" },
+            { question: "'Question' nima?", options: ["Javob", "Savol", "Gap", "So'z"], answer: "Savol", explanation: "Question — savol" },
+            { question: "'Important' nima?", options: ["Muhim", "Keraksiz", "Qiziq", "Oson"], answer: "Muhim", explanation: "Important — muhim" }
+        ]
+    }
+};
+
+const achievements = [
+    { id: "first_answer", icon: "🎯", title: "Birinchi qadam", desc: "Birinchi savolga javob berish", condition: s => s.total >= 1 },
+    { id: "ten_correct", icon: "🌟", title: "10 ta to'g'ri", desc: "10 ta savolga to'g'ri javob", condition: s => s.correct >= 10 },
+    { id: "fifty_correct", icon: "💎", title: "50 ta to'g'ri", desc: "50 ta savolga to'g'ri javob", condition: s => s.correct >= 50 },
+    { id: "hundred_correct", icon: "👑", title: "100 ta to'g'ri", desc: "100 ta savolga to'g'ri javob", condition: s => s.correct >= 100 },
+    { id: "streak_5", icon: "🔥", title: "5 ta ketma-ket", desc: "5 ta savolga ketma-ket to'g'ri", condition: s => s.bestStreak >= 5 },
+    { id: "streak_10", icon: "⚡", title: "10 ta ketma-ket", desc: "10 ta savolga ketma-ket to'g'ri", condition: s => s.bestStreak >= 10 },
+    { id: "streak_20", icon: "🚀", title: "20 ta ketma-ket", desc: "20 ta savolga ketma-ket to'g'ri", condition: s => s.bestStreak >= 20 },
+    { id: "stars_50", icon: "⭐", title: "50 yulduz", desc: "50 ta yulduzcha yig'ish", condition: s => s.stars >= 50 },
+    { id: "stars_200", icon: "🌠", title: "200 yulduz", desc: "200 ta yulduzcha yig'ish", condition: s => s.stars >= 200 },
+    { id: "all_subjects", icon: "📚", title: "Barcha fanlar", desc: "Barcha fanlardan savol yechish", condition: s => s.subjectsTried >= 6 },
+    { id: "accuracy_90", icon: "🎓", title: "Aniq javob", desc: "90% dan yuqori aniqlik", condition: s => s.total >= 20 && (s.correct/s.total) >= 0.9 },
+    { id: "days_7", icon: "📅", title: "Haftalik", desc: "7 kun ketma-ket mashq", condition: s => s.activeDays >= 7 }
+];
+
+const levels = [
+    { name: "Boshlovchi", icon: "🌱", min: 0 },
+    { name: "Bilimdon", icon: "📖", min: 50 },
+    { name: "Dono", icon: "🎓", min: 150 },
+    { name: "Ustoz", icon: "👨‍🏫", min: 300 },
+    { name: "Professor", icon: "🏆", min: 500 },
+    { name: "Donishmand", icon: "👑", min: 1000 }
+];
+
+let state = {
+    grade: "1",
+    subject: "",
+    questionIndex: 0,
+    sessionScore: 0,
+    stars: 0,
+    total: 0,
+    correct: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    activeDays: 0,
+    lastActiveDate: null,
+    unlockedAchievements: [],
+    subjectsTried: new Set(),
+    avatar: "🧒",
+    name: "",
+    theme: "light",
+    soundOn: true,
+    timer: 30,
+    timerInterval: null
+};
+
+function saveState() {
+    try {
+        const data = {
+            stars: state.stars,
+            total: state.total,
+            correct: state.correct,
+            bestStreak: state.bestStreak,
+            activeDays: state.activeDays,
+            lastActiveDate: state.lastActiveDate,
+            unlockedAchievements: state.unlockedAchievements,
+            subjectsTried: Array.from(state.subjectsTried),
+            avatar: state.avatar,
+            name: state.name,
+            theme: state.theme,
+            soundOn: state.soundOn
+        };
+        localStorage.setItem("bilimdon_state", JSON.stringify(data));
+    } catch(e) {}
+}
+
+function loadState() {
+    try {
+        const data = JSON.parse(localStorage.getItem("bilimdon_state"));
+        if (data) {
+            state.stars = data.stars || 0;
+            state.total = data.total || 0;
+            state.correct = data.correct || 0;
+            state.bestStreak = data.bestStreak || 0;
+            state.activeDays = data.activeDays || 0;
+            state.lastActiveDate = data.lastActiveDate;
+            state.unlockedAchievements = data.unlockedAchievements || [];
+            state.subjectsTried = new Set(data.subjectsTried || []);
+            state.avatar = data.avatar || "🧒";
+            state.name = data.name || "";
+            state.theme = data.theme || "light";
+            state.soundOn = data.soundOn !== false;
+        }
+    } catch(e) {}
+}
+
+function playSound(type) {
+    if (!state.soundOn) return;
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (type === "correct") {
+            osc.frequency.value = 800;
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.3);
+            setTimeout(() => {
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
+                osc2.connect(gain2);
+                gain2.connect(ctx.destination);
+                osc2.frequency.value = 1200;
+                gain2.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                osc2.start();
+                osc2.stop(ctx.currentTime + 0.3);
+            }, 150);
+        } else if (type === "wrong") {
+            osc.frequency.value = 200;
+            osc.type = "sawtooth";
+            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.4);
+        } else if (type === "achievement") {
+            [523, 659, 784, 1047].forEach((freq, i) => {
+                setTimeout(() => {
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.connect(g);
+                    g.connect(ctx.destination);
+                    o.frequency.value = freq;
+                    g.gain.setValueAtTime(0.2, ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+                    o.start();
+                    o.stop(ctx.currentTime + 0.2);
+                }, i * 100);
+            });
+        }
+    } catch(e) {}
+}
+
+function showConfetti() {
+    const colors = ["#ff6b6b", "#4facfe", "#1dd1a1", "#feca57", "#a29bfe", "#fd79a8"];
+    for (let i = 0; i < 40; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDelay = Math.random() * 0.5 + "s";
+        c.style.animationDuration = (2 + Math.random() * 2) + "s";
+        if (Math.random() > 0.5) c.style.borderRadius = "50%";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3500);
+    }
+}
+
+function updateUI() {
+    document.getElementById("stars-count").textContent = state.stars;
+    document.getElementById("streak-count").textContent = state.currentStreak;
+    document.getElementById("user-avatar").textContent = state.avatar;
+    document.getElementById("avatar-display").textContent = state.avatar;
+    
+    let currentLevel = levels[0];
+    let nextLevel = levels[1];
+    for (let i = levels.length - 1; i >= 0; i--) {
+        if (state.stars >= levels[i].min) {
+            currentLevel = levels[i];
+            nextLevel = levels[i + 1] || null;
+            break;
+        }
+    }
+    document.getElementById("level-title").textContent = currentLevel.icon + " Daraja: " + currentLevel.name;
+    if (nextLevel) {
+        const progress = state.stars - currentLevel.min;
+        const needed = nextLevel.min - currentLevel.min;
+        const percent = Math.min(100, (progress / needed) * 100);
+        document.getElementById("level-fill").style.width = percent + "%";
+        document.getElementById("level-progress-text").textContent = state.stars + " / " + nextLevel.min;
+    } else {
+        document.getElementById("level-fill").style.width = "100%";
+        document.getElementById("level-progress-text").textContent = state.stars + " ⭐ (Maksimal daraja!)";
+    }
+    
+    document.getElementById("stat-total").textContent = state.total;
+    document.getElementById("stat-correct").textContent = state.correct;
+    document.getElementById("stat-accuracy").textContent = state.total > 0 ? Math.round((state.correct / state.total) * 100) + "%" : "0%";
+    document.getElementById("stat-best-streak").textContent = state.bestStreak;
+    document.getElementById("stat-stars").textContent = state.stars;
+    document.getElementById("stat-days").textContent = state.activeDays;
+    
+    document.querySelectorAll(".avatar-option").forEach(el => {
+        el.classList.toggle("selected", el.dataset.avatar === state.avatar);
+    });
+    
+    if (state.name) document.getElementById("user-name").value = state.name;
+    
+    saveState();
+}
+
+const subjectInfo = {
+    matematika: { name: "Matematika", icon: "🔢", desc: "Qiziqarli misollar va mantiq", cls: "math-card" },
+    onatili: { name: "Ona tili", icon: "✍️", desc: "Grammatika va so'z boyligi", cls: "lang-card" },
+    oqish: { name: "O'qish", icon: "📚", desc: "Hikoyalar va topishmoqlar", cls: "read-card" },
+    tabiat: { name: "Tabiatshunoslik", icon: "🌿", desc: "Tabiat va olam sirlari", cls: "nature-card" },
+    mantiq: { name: "Mantiq", icon: "🧠", desc: "Aqlni charxlash o'yinlari", cls: "logic-card" },
+    english: { name: "Ingliz tili", icon: "🌍", desc: "Inglizcha so'zlar va gaplar", cls: "english-card" }
+};
+
+function renderSubjects() {
+    const grid = document.getElementById("subjects-grid");
+    grid.innerHTML = "";
+    Object.keys(subjectInfo).forEach(key => {
+        const info = subjectInfo[key];
+        const questions = questionsDatabase[state.grade][key] || [];
+        const total = questions.length;
+        const card = document.createElement("div");
+        card.className = "subject-card " + info.cls;
+        card.onclick = () => openSubject(key);
+        card.innerHTML = `
+            <span class="grade-badge">${state.grade}-sinf</span>
+            <div class="icon">${info.icon}</div>
+            <h3>${info.name}</h3>
+            <p>${info.desc}</p>
+            <div class="subject-progress">
+                <div class="subject-progress-fill" style="width: 0%"></div>
+            </div>
+            <button type="button" class="start-btn">Boshlash (${total} savol)</button>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function renderAchievements() {
+    const grid = document.getElementById("achievements-grid");
+    grid.innerHTML = "";
+    achievements.forEach(a => {
+        const unlocked = state.unlockedAchievements.includes(a.id);
+        const div = document.createElement("div");
+        div.className = "achievement " + (unlocked ? "unlocked" : "locked");
+        div.innerHTML = `
+            <div class="achievement-icon">${a.icon}</div>
+            <h4>${a.title}</h4>
+            <p>${a.desc}</p>
+        `;
+        grid.appendChild(div);
+    });
+}
+
+function checkAchievements() {
+    const stats = {
+        total: state.total,
+        correct: state.correct,
+        bestStreak: state.bestStreak,
+        stars: state.stars,
+        subjectsTried: state.subjectsTried.size,
+        activeDays: state.activeDays
+    };
+    achievements.forEach(a => {
+        if (!state.unlockedAchievements.includes(a.id) && a.condition(stats)) {
+            state.unlockedAchievements.push(a.id);
+            showModal(a.icon, "Yangi yutuq!", `Siz "${a.title}" yutug'iga erishdingiz! ${a.desc}`);
+            playSound("achievement");
+            showConfetti();
+        }
+    });
+    renderAchievements();
+}
+
+function checkDailyActivity() {
+    const today = new Date().toDateString();
+    if (state.lastActiveDate !== today) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        if (state.lastActiveDate === yesterday.toDateString()) {
+            state.activeDays++;
+        } else if (state.lastActiveDate !== null) {
+            state.activeDays = 1;
+        } else {
+            state.activeDays = 1;
+        }
+        state.lastActiveDate = today;
+        saveState();
+    }
+}
+
+function selectGrade(grade, btn) {
+    state.grade = grade;
+    document.querySelectorAll(".grade-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("selected-grade-label").textContent = grade + "-sinf";
+    renderSubjects();
+}
+
+function openSubject(subject) {
+    state.subject = subject;
+    state.questionIndex = 0;
+    state.sessionScore = 0;
+    state.subjectsTried.add(state.grade + "_" + subject);
+    
+    const info = subjectInfo[subject];
+    document.getElementById("game-title").textContent = state.grade + "-sinf — " + info.name;
+    document.getElementById("game-area").classList.remove("hidden");
+    
+    checkDailyActivity();
+    loadQuestion();
+    document.getElementById("game-area").scrollIntoView({ behavior: "smooth" });
+    updateUI();
+}
+
+function loadQuestion() {
+    const questions = questionsDatabase[state.grade][state.subject];
+    if (!questions || state.questionIndex >= questions.length) {
+        showEndScreen();
+        return;
+    }
+    
+    const q = questions[state.questionIndex];
+    const feedbackBox = document.getElementById("feedback-box");
+    const storyText = document.getElementById("story-text");
+    const optionsContainer = document.getElementById("options-container");
+    const explanationBox = document.getElementById("explanation-box");
+    
+    feedbackBox.classList.add("hidden");
+    explanationBox.classList.add("hidden");
+    optionsContainer.innerHTML = "";
+    
+    if (q.story) {
+        storyText.textContent = q.story;
+        storyText.classList.remove("hidden");
+    } else {
+        storyText.classList.add("hidden");
+    }
+    
+    document.getElementById("question-text").textContent = (state.questionIndex + 1) + ". " + q.question;
+    
+    const total = questions.length;
+    const percent = (state.questionIndex / total) * 100;
+    document.getElementById("progress-fill").style.width = percent + "%";
+    document.getElementById("progress-label").textContent = `Savol ${state.questionIndex + 1} / ${total}`;
+    document.getElementById("progress-score").textContent = "⭐ " + state.sessionScore;
+    
+    q.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = option;
+        btn.onclick = () => checkAnswer(btn, option, q);
+        optionsContainer.appendChild(btn);
+    });
+    
+    startTimer();
+}
+
+function startTimer() {
+    clearInterval(state.timerInterval);
+    state.timer = 30;
+    const timerEl = document.getElementById("timer");
+    const timerBadge = document.getElementById("timer-badge");
+    timerEl.textContent = state.timer;
+    timerBadge.classList.remove("warning");
+    
+    state.timerInterval = setInterval(() => {
+        state.timer--;
+        timerEl.textContent = state.timer;
+        if (state.timer <= 5) timerBadge.classList.add("warning");
+        if (state.timer <= 0) {
+            clearInterval(state.timerInterval);
+            const buttons = document.querySelectorAll(".option-btn");
+            if (buttons.length > 0 && !buttons[0].disabled) {
+                buttons[0].click();
+            }
+        }
+    }, 1000);
+}
+
+function checkAnswer(btn, selected, q) {
+    clearInterval(state.timerInterval);
+    const allButtons = document.querySelectorAll(".option-btn");
+    allButtons.forEach(b => b.disabled = true);
+    
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackText = document.getElementById("feedback-text");
+    const explanationBox = document.getElementById("explanation-box");
+    
+    state.total++;
+    
+    if (selected === q.answer) {
+        btn.classList.add("correct");
+        feedbackText.textContent = "🌟 Barakalla! To'g'ri javob (+1 yulduzcha)";
+        feedbackText.style.color = "#10ac84";
+        state.stars++;
+        state.correct++;
+        state.currentStreak++;
+        state.sessionScore++;
+        if (state.currentStreak > state.bestStreak) state.bestStreak = state.currentStreak;
+        playSound("correct");
+        showConfetti();
+        if (q.explanation) {
+            explanationBox.textContent = "💡 " + q.explanation;
+            explanationBox.classList.remove("hidden");
+        }
+    } else {
+        btn.classList.add("wrong");
+        feedbackText.textContent = "❌ Afsus, noto'g'ri. To'g'ri javob: " + q.answer;
+        feedbackText.style.color = "#ee5253";
+        state.currentStreak = 0;
+        playSound("wrong");
+        allButtons.forEach(b => {
+            if (b.textContent === q.answer) b.classList.add("correct");
+        });
+        if (q.explanation) {
+            explanationBox.textContent = "💡 " + q.explanation;
+            explanationBox.classList.remove("hidden");
+        }
+    }
+    
+    feedbackBox.classList.remove("hidden");
+    document.getElementById("progress-score").textContent = "⭐ " + state.sessionScore;
+    updateUI();
+    checkAchievements();
+}
+
+function nextQuestion() {
+    state.questionIndex++;
+    loadQuestion();
+}
+
+function showEndScreen() {
+    const questions = questionsDatabase[state.grade][state.subject];
+    const total = questions.length;
+    const storyText = document.getElementById("story-text");
+    storyText.classList.add("hidden");
+    document.getElementById("question-text").textContent = "🎉 Barakalla! Siz " + state.grade + "-sinf bo'yicha ushbu bo'limdagi barcha " + total + " ta savolni bajardingiz!";
+    document.getElementById("options-container").innerHTML = "";
+    document.getElementById("feedback-box").classList.add("hidden");
+    document.getElementById("progress-fill").style.width = "100%";
+    document.getElementById("progress-label").textContent = "Tugadi!";
+    
+    if (state.sessionScore === total) {
+        showConfetti();
+        showConfetti();
+    }
+}
+
+function closeGame() {
+    clearInterval(state.timerInterval);
+    document.getElementById("game-area").classList.add("hidden");
+    state.subject = "";
+}
+
+function showSection(name, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+    document.getElementById(name + "-section").classList.add("active");
+    if (btn) btn.classList.add("active");
+    if (name === "achievements") renderAchievements();
+    if (name === "stats") updateUI();
+}
+
+function toggleTheme() {
+    state.theme = state.theme === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.querySelector(".theme-toggle").textContent = state.theme === "light" ? "🌙" : "☀️";
+    saveState();
+}
+
+function showModal(icon, title, text) {
+    document.getElementById("modal-icon").textContent = icon;
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-text").textContent = text;
+    document.getElementById("modal-overlay").classList.add("active");
+}
+
+function closeModal() {
+    document.getElementById("modal-overlay").classList.remove("active");
+}
+
+function saveName() {
+    state.name = document.getElementById("user-name").value.trim();
+    saveState();
+    showModal("✅", "Saqlandi!", "Ismingiz saqlandi: " + state.name);
+}
+
+function resetProgress() {
+    if (confirm("Haqiqatan ham barcha natijalarni tozalamoqchimisiz?")) {
+        localStorage.removeItem("bilimdon_state");
+        location.reload();
+    }
+}
+
+function init() {
+    loadState();
+    
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.querySelector(".theme-toggle").textContent = state.theme === "light" ? "🌙" : "☀️";
+    
+    const avatars = ["🧒", "👧", "👦", "🧒🏻", "👧🏽", "👦🏾", "🦸", "🦸‍♀️", "🧙", "🧙‍♀️", "🦹", "🦹‍♀️", "👸", "🤴", "🧑‍🎓", "👩‍🎓"];
+    const avatarGrid = document.getElementById("avatar-grid");
+    avatars.forEach(a => {
+        const btn = document.createElement("div");
+        btn.className = "avatar-option";
+        btn.dataset.avatar = a;
+        btn.textContent = a;
+        btn.onclick = () => {
+            state.avatar = a;
+            updateUI();
+        };
+        avatarGrid.appendChild(btn);
+    });
+    
+    renderSubjects();
+    renderAchievements();
+    updateUI();
+}
+
+init();
+</script>
+</body>
+</html>
