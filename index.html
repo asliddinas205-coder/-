@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilimdon Bolajon — Boshlang'ich ta'lim platformasi</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f8ff;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 18px 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: bold;
+        }
+
+        .score-board {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+        }
+
+        /* Grade Selector */
+        .grade-selector {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .grade-selector h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .grade-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .grade-btn {
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 3px solid #4facfe;
+            background: white;
+            color: #4facfe;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .grade-btn:hover, .grade-btn.active {
+            background: #4facfe;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Subjects Grid */
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .subject-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: transform 0.25s;
+            border-bottom: 6px solid #ddd;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .math-card { border-bottom-color: #ff6b6b; }
+        .lang-card { border-bottom-color: #1dd1a1; }
+        .read-card { border-bottom-color: #feca57; }
+
+        .subject-card .icon {
+            font-size: 3.5rem;
+            margin-bottom: 12px;
+        }
+
+        .subject-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .subject-card p {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .start-btn {
+            background: #ff9f43;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Game Area */
+        .game-area {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            margin-bottom: 40px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f1f2f6;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .close-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .story-text {
+            background: #fff9e6;
+            padding: 15px;
+            border-left: 5px solid #feca57;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .question-box h3 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: #f1f2f6;
+            border: 2px solid #dfe4ea;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background: #dfe4ea;
+        }
+
+        .option-btn.correct {
+            background: #1dd1a1;
+            color: white;
+            border-color: #10ac84;
+        }
+
+        .option-btn.wrong {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ee5253;
+        }
+
+        .feedback-box {
+            margin-top: 25px;
+            text-align: center;
+            padding: 15px;
+            border-radius: 15px;
+            background: #f8f9fa;
+        }
+
+        #feedback-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .next-btn {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">🌟 Bilimdon Bolajon</div>
+            <div class="score-board">
+                <span>Yulduzchalar: <strong id="stars-count">0</strong> ⭐</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Sinf tanlash bo'limi -->
+        <section class="grade-selector">
+            <h2>Sinfingizni tanlang:</h2>
+            <div class="grade-buttons">
+                <button class="grade-btn active" data-grade="1">1-sinf</button>
+                <button class="grade-btn" data-grade="2">2-sinf</button>
+                <button class="grade-btn" data-grade="3">3-sinf</button>
+                <button class="grade-btn" data-grade="4">4-sinf</button>
+            </div>
+        </section>
+
+        <!-- Fanlarni tanlash kartochkalari -->
+        <section class="subjects-grid">
+            <div class="subject-card math-card" onclick="openSubject('matematika')">
+                <div class="icon">🔢</div>
+                <h3>Matematika</h3>
+                <p>Qiziqarli misollar, sanash va mantiqiy o'yinlar</p>
+                <button class="start-btn">Boshlash</button>
+            </div>
+
+            <div class="subject-card lang-card" onclick="openSubject('onatili')">
+                <div class="icon">✍️</div>
+                <h3>Ona tili</h3>
+                <p>Harflar, bo'g'inlar va to'g'ri yozish mashqlari</p>
+                <button class="start-btn">Boshlash</button>
+            </div>
+
+            <div class="subject-card read-card" onclick="openSubject('oqish')">
+                <div class="icon">📚</div>
+                <h3>O'qish savodxonligi</h3>
+                <p>Qisqa ertaklar, topishmoqlar va savol-javoblar</p>
+                <button class="start-btn">Boshlash</button>
+            </div>
+        </section>
+
+        <!-- Interaktiv mashqlar oynasi -->
+        <section id="game-area" class="game-area hidden">
+            <div class="game-header">
+                <h2 id="game-title">Fan nomi</h2>
+                <button class="close-btn" onclick="closeGame()">✖ Yopish</button>
+            </div>
+
+            <div id="question-box" class="question-box">
+                <p id="story-text" class="story-text hidden"></p>
+                <h3 id="question-text">Savol matni bu yerda chiqadi</h3>
+                <div id="options-container" class="options-grid">
+                    <!-- Variantlar JS orqali qo'shiladi -->
+                </div>
+            </div>
+
+            <div id="feedback-box" class="feedback-box hidden">
+                <p id="feedback-text"></p>
+                <button id="next-btn" class="next-btn" onclick="nextQuestion()">Keyingi savol ➔</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Bilimdon Bolajon — Maktab o'quvchilari uchun bepul ta'lim loyihasi</p>
+    </footer>
+
+    <script>
+        // Sinf va fanlar bo'yicha namuna savollar bazasi
+        const questionsDatabase = {
+            1: {
+                matematika: [
+                    { question: "5 + 3 nechaga teng?", options: ["7", "8", "9", "6"], answer: "8" },
+                    { question: "10 dan 4 ni ayirsak necha qoladi?", options: ["5", "7", "6", "4"], answer: "6" },
+                    { question: "Qaysi son eng katta?", options: ["12", "9", "15", "11"], answer: "15" }
+                ],
+                onatili: [
